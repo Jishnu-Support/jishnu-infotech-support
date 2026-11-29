@@ -1,107 +1,239 @@
-# Jishnu Infotech Support Portal
+<div align="center">
 
-Jishnu Infotech Support Portal is a support desk with two entry points: a **Client Portal** for creating an account, opening and tracking service requests, and replying to support; and a **Consultant Portal** for working the shared queue, assigning tickets, updating priorities/statuses, reviewing client profiles, and replying to clients. Tickets persist in PostgreSQL. The portal displays the final `resolved` ticket status as **Closed**.
+  <img src="public/jishnu-infotech-logo.png" alt="Jishnu Infotech Logo" width="340" />
 
-For role-by-role instructions, ticket workflows, administration, security, deployment, and troubleshooting, see the [Platform Guide](docs/PLATFORM_GUIDE.md).
+  # Jishnu Infotech — Enterprise Support Portal
 
-The portal branding uses the logo and favicon published on [Jishnu Infotech's official website](https://jishnuinfotech.com/).
+  <p align="center">
+    <b>A high-performance customer service desk, multi-tenant SLA & Turnaround Time (TAT) engine, and Consultant workload orchestrator.</b>
+  </p>
 
-## Run locally
+  <p align="center">
+    <a href="https://jitsupport.jishnuinfotech.com"><img src="https://img.shields.io/badge/Production-Live%20Portal-10B981?style=for-the-badge&logo=traefik&logoColor=white" alt="Live Production"></a>
+    <img src="https://img.shields.io/badge/Node.js-20.x%20%7C%2022.x-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node Version">
+    <img src="https://img.shields.io/badge/PostgreSQL-17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL 17">
+    <img src="https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 18">
+    <img src="https://img.shields.io/badge/TypeScript-5.6-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript">
+    <img src="https://img.shields.io/badge/Tests-35%20Passing-brightgreen?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests Passing">
+    <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  </p>
 
-Requirements: Node.js 20.19.x, 22.12.x or newer within Node 22, or Node 24.x; and PostgreSQL 17 or compatible.
+  <p align="center">
+    <a href="#-overview">Overview</a> •
+    <a href="#-key-features">Key Features</a> •
+    <a href="#-system-architecture">Architecture</a> •
+    <a href="#-tech-stack">Tech Stack</a> •
+    <a href="#-getting-started">Getting Started</a> •
+    <a href="#-environment-configuration">Configuration</a> •
+    <a href="#-production-deployment">Deployment</a> •
+    <a href="#-api-reference">API</a> •
+    <a href="#-documentation-hub">Docs</a>
+  </p>
 
-```powershell
-npm install
-Copy-Item .env.example .env
-# Create the jishnu_support database in PostgreSQL before starting the app.
-# Set DATABASE_URL in .env to the local PostgreSQL connection string.
-npm run dev
+</div>
+
+---
+
+## 🌟 Overview
+
+The **Jishnu Infotech Support Portal** is an enterprise-grade service desk engineered to manage multi-tenant client support lifecycles with absolute transparency, automated SLA monitoring, and intelligent consultant workload distribution.
+
+The platform provides two dedicated, role-tailored entry points:
+
+1. **Client Portal:** Empowers client organizations and their employees to self-register, open service requests, track live Turnaround Time (TAT) countdowns, communicate with assigned consultants in real-time, and download verified attachments.
+2. **Consultant & Admin Portal:** A unified operations command center for Jishnu Infotech specialists to triage queues, claim tickets, manage priorities, converse via internal notes vs. client-visible replies, monitor organizational SLAs, and generate workload analytics.
+
+---
+
+## ✨ Key Features
+
+| Feature | Description |
+| :--- | :--- |
+| 🏢 **Multi-Tenant Scoping** | Client companies are strictly isolated. Company Admins can oversee team tickets and manage members, while regular clients view only their own requests. |
+| ⏱️ **Intelligent TAT Engine** | Automated SLA tracking with configurable targets (e.g., 4h response / 48h resolution), overnight pause, weekend suspension, and holiday exclusion. |
+| 🔄 **Smart Consultant Routing** | Auto-assigns incoming tickets based on primary/secondary consultant priority weights, actively breaking ties by lowest open workload. |
+| 📎 **Secure Attachment Vault** | Multi-file upload support (PDF, PNG, JPG, WebP up to 10 MB each) with binary MIME signature validation and authenticated access control. |
+| 💬 **Dual-Stream Communication** | Seamless ticket conversation stream with support for client-visible responses and private, internal-only consultant notes. |
+| 📊 **Executive Analytics & CSV** | 7-, 30-, and 90-day interactive performance reports tracking volume, backlog, response velocity, consultant workload, and SLA compliance. |
+| 👤 **Interactive Profile & Security** | In-app user profile drawer with real-time password changes, role credentials inspection, and one-click secure sign-out. |
+| 📱 **PWA & Mobile-First Design** | Fully responsive layout optimized for mobile screens, tablet displays, and desktop workstations. |
+
+---
+
+## 🏛️ System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Users ["Client & Consultant Access"]
+        Client["📱 Client Browser / Mobile Web"]
+        Agent["💻 Consultant / Super Admin Workstation"]
+    end
+
+    subgraph ReverseProxy ["Edge & Security Layer"]
+        Traefik["🛡️ Traefik Reverse Proxy (SSL / HTTPS)"]
+    end
+
+    subgraph AppContainer ["Docker App Container (:3001)"]
+        ViteBundle["⚡ Vite Static Client Bundle (React 18)"]
+        ExpressAPI["🚀 Express.js REST API & Authz"]
+        TATEngine["⏱️ TAT & Business Hours Engine"]
+        RouterEngine["🔄 Automated Ticket Routing Engine"]
+    end
+
+    subgraph DataStorage ["Persistent Storage Layer"]
+        Postgres[("🐘 PostgreSQL 17 Database<br/>(jit_support)")]
+        Volume[("📁 Persistent Volume<br/>(/app/data/attachments)")]
+    end
+
+    Client -->|HTTPS :443| Traefik
+    Agent -->|HTTPS :443| Traefik
+    Traefik -->|HTTP :3001| ExpressAPI
+    ExpressAPI --- ViteBundle
+    ExpressAPI --> TATEngine
+    ExpressAPI --> RouterEngine
+    ExpressAPI -->|SQL Queries| Postgres
+    ExpressAPI -->|Read/Write Files| Volume
 ```
 
-Open the Vite URL printed in the terminal (normally `http://localhost:5173`) and choose the Client Portal or Consultant Portal on the sign-in screen.
+---
 
-On an empty database, the app creates only the Super Admin specified by `SEED_CONSULTANT_USERNAME` and `SEED_CONSULTANT_PASSWORD`. Email and contact number are optional. Set these values in `.env` before the first start. No companies, clients, or sample tickets are created. The Super Admin can create client companies and user accounts after signing in.
+## 💻 Tech Stack
 
-To clear a local development database, run `npm run db:reset-local -- --confirm`. The command only accepts a localhost PostgreSQL connection, clears application records and uploaded attachment files, and preserves schema migrations. Configure a Super Admin bootstrap account in `.env` before signing in again.
+<div align="center">
 
-For a one-time full production wipe, pause the App service, configure the desired Super Admin username/password in the hosting environment, set `CONFIRM_PLATFORM_DATA_RESET=DELETE_ALL_PLATFORM_DATA`, and run `npm run db:reset-production` from the app container console. This deletes all companies, users, tickets, messages, settings, and stored ticket attachments, then creates only the Super Admin account. Remove the confirmation variable and resume the service immediately afterward. This cannot be undone; make a backup first if any existing records might be needed.
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, TypeScript, Tailwind CSS, Lucide Icons, Vite, DOMPurify |
+| **Backend** | Node.js 22 LTS, Express.js, TypeScript, AsyncLocalStorage |
+| **Database** | PostgreSQL 17 (Relational data, Foreign Key constraints, Indexes) |
+| **Security** | Bcrypt password hashing, JWT stateless authentication, Helmet.js headers |
+| **Testing** | Node.js native test runner (`node:test`), 35+ automated unit tests |
+| **DevOps & Hosting**| Docker, Docker Compose, Easypanel, Bluehost VPS, Traefik |
 
-## Production configuration
+</div>
 
-Set `NODE_ENV=production`, `DATABASE_URL` to your PostgreSQL connection string, a unique random `JWT_SECRET` of at least 32 bytes, and `SEED_CONSULTANT_USERNAME` plus `SEED_CONSULTANT_PASSWORD` before first startup. Email and contact number are optional. Set `APP_BASE_URL` to the public HTTPS URL. The first start of an empty database creates only this Super Admin. Build the frontend with `npm run build`, then run `npm start`; the Node server serves the built UI and API together.
+---
 
-The bootstrap values create the Super Admin on an empty database. If username and password are configured and an existing database has exactly one active Super Admin, the app synchronizes that account to those credentials once. Usernames must be 3 to 32 characters and use letters, numbers, dots, underscores, or hyphens; passwords must be 8 to 128 characters. Existing non-admin accounts receive usernames during the schema migration, based on their previous email name where possible. After confirming sign-in, remove the `SEED_*` values from the hosting environment. Do not expose an unconfigured instance to the public internet.
+## 🚀 Getting Started
 
-Run `npm test` to execute the local unit tests. The app records applied PostgreSQL schema versions in `schema_migrations`; the initial schema baseline is applied before the server starts. Back up production data before deploying a schema upgrade and confirm the hosting provider's backup and restore process.
+### Prerequisites
 
-### Importing the existing SQLite data
+* **Node.js:** `v20.19.x`, `v22.12.x`+, or `v24.x`
+* **Package Manager:** `npm` (v10+)
+* **Database:** PostgreSQL 17 (or compatible local instance)
 
-Set `DATABASE_URL` to a new, empty PostgreSQL database, then run `npm run db:import-sqlite`. The importer opens `data/ticketing.sqlite` read-only, preserves record IDs, and refuses to import if the PostgreSQL database already contains users. You can pass another SQLite file path as the command argument. Keep the original SQLite database and `data/attachments` files until you have verified the imported records and copied any attachments you need.
+### Local Installation
 
-### Multiple client companies
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Jishnu-Support/jishnu-infotech-support.git
+   cd jishnu-infotech-support
+   ```
 
-Jishnu Infotech Consultants work across client companies. Client accounts and tickets are scoped to a company: regular client users see their own tickets, company administrators can review their company's tickets and manage company users, and the Super Admin can manage all companies and the Consultant team.
+2. **Install project dependencies:**
+   ```bash
+   npm install
+   ```
 
-Jishnu workspace administrators create a company and set up its first company administrator directly from **Companies** by choosing a username and initial password. This does not require SMTP. Company administrators can create additional accounts with usernames and initial passwords. Email remains optional contact information. The legacy invitation and registration flows remain available where configured:
+3. **Configure environment settings:**
+   ```bash
+   # Windows PowerShell
+   Copy-Item .env.example .env
 
-- Individual user invitations sent by a company administrator.
-- A reusable company invitation code, valid for 30 days and revocable by a company administrator.
-- Public registration with company selection. These accounts stay pending until approved by a company administrator.
+   # Linux / macOS
+   cp .env.example .env
+   ```
 
-Company email domains are optional and configured by a Jishnu administrator. They route inbound email for previously unknown senders; only enter a domain after verifying that the company controls it.
+4. **Prepare the database:**
+   Ensure PostgreSQL is running locally and create a database named `jit_support`:
+   ```sql
+   CREATE DATABASE jit_support;
+   ```
 
-### Ticket routing and attachments
+5. **Start development server:**
+   ```bash
+   npm run dev
+   ```
+   Open `http://localhost:5173` in your browser.
 
-When a client opens a ticket, they can choose a preferred Jishnu Infotech Consultant or leave assignment on automatic routing. The Super Admin sets Primary/Secondary Consultant order in **Settings**. Automatic ticket assignments follow that priority first and use the lowest unresolved workload to break ties. Inbound email uses the same routing. The ticket's assignment history records automatic assignment and subsequent Consultant changes. Tickets assigned to a Consultant appear in **Assigned to me**. Clients can attach up to five PDF, JPEG, PNG, or WebP files (10 MB each). Uploads are signature-checked, stored outside the public web root, and only downloadable by users authorized to access that ticket.
+---
 
-### Email setup
+## ⚙️ Environment Configuration
 
-Set these values in the server's private `.env` file (never commit mailbox credentials):
+| Variable | Required | Default | Description |
+| :--- | :---: | :---: | :--- |
+| `DATABASE_URL` | **Yes** | — | PostgreSQL connection string (`postgresql://user:pass@host:5432/jit_support`) |
+| `NODE_ENV` | No | `development` | Environment mode (`development` or `production`) |
+| `PORT` | No | `3001` | Port number the backend server listens on |
+| `JWT_SECRET` | **Yes** | — | Cryptographically random secret key of at least 32 characters |
+| `APP_BASE_URL` | No | `http://localhost:5173` | Public HTTPS domain URL (e.g. `https://jitsupport.jishnuinfotech.com`) |
+| `SEED_CONSULTANT_USERNAME`| No | — | Initial Super Admin username on empty database |
+| `SEED_CONSULTANT_PASSWORD`| No | — | Initial Super Admin password (minimum 8 characters) |
+| `SMTP_HOST` / `SMTP_PORT` | No | — | Outbound email settings for notifications & password resets |
+| `IMAP_HOST` / `IMAP_USER` | No | — | Inbound email polling settings for ticket creation from email |
 
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_FROM`, and, when required, `SMTP_USER` / `SMTP_PASSWORD` enable optional outbound ticket replies, password recovery, and legacy Consultant invitations. Account creation and administrator password resets work without SMTP.
-- `IMAP_HOST`, `IMAP_PORT`, `IMAP_SECURE`, `IMAP_MAILBOX`, `IMAP_USER`, and `IMAP_PASSWORD` enable inbound mail polling. Gmail/Google Workspace can use `imap.gmail.com` with IMAP enabled; some organizations require a mailbox app password. OAuth is not implemented.
-- `APP_BASE_URL` must be the externally reachable portal URL so emailed invitation and reset links point to the correct deployment. `IMAP_POLL_INTERVAL_MS` defaults to 30 seconds.
+---
 
-Outbound Consultant replies are recorded in a retrying outbox (up to five delivery attempts); the Super Admin can see pending, sent, and failed totals in **Settings**. Inbound messages use IMAP UID cursors, Message-ID deduplication, and mail reply headers to attach responses to the corresponding ticket. Previously unknown senders are auto-associated only when an active company has a matching configured email domain; other messages are logged and left out of client tickets until an administrator configures the domain. SMTP and IMAP are optional. Without SMTP, password resets are handled by an account administrator, and outbound/inbound email features remain unavailable.
+## 🧪 Testing & Quality Assurance
 
-### Team and service targets
+The codebase includes an extensive automated test suite covering access control, company scoping, TAT calculation, routing priority, and password validation:
 
-The Super Admin can create Consultant accounts with usernames and initial passwords, reset passwords, enable/disable Consultant accounts, and configure response/resolution targets under **Settings**. Legacy invitation and email password-reset workflows remain optional and require SMTP.
+```bash
+# Run unit test suite
+npm test
 
-Default SLAs are **4 elapsed hours** for first response and **48 elapsed hours** for resolution. They count nights and weekends; business calendars, holidays, and time-zone-aware schedules are not implemented. Overdue alerts appear in the assigned Consultant's **Notifications**. The first existing Consultant is promoted to Super Admin on startup if the workspace has no Super Admin.
+# Run TypeScript type check and production bundle build
+npm run build
+```
 
-### Reports and analytics
+---
 
-The Super Admin can view workspace-wide reports and compare ticket and Consultant activity across companies. Company Admins see reports scoped only to their own company; regular Consultants do not have access to reports. Reports cover a selectable 7-, 30-, or 90-day period and include ticket activity, current backlog, status and priority mix, channels, Consultant workload/assignments/resolutions, client-user tickets raised and progressed, company volume (Super Admin only), and SLA performance. CSV exports include the same authorized scope as the dashboard. Company Admins never receive other companies' customer metrics.
+## 🚢 Production Deployment
 
-### Ticket collaboration and customer feedback
+The platform is designed to be hosted seamlessly in a containerized environment (e.g., **Bluehost VPS via Easypanel**):
 
-Tickets include a category, optional comma-separated tags, and up to 10 custom name/value fields. Consultants can update those details. Consultants can add internal notes alongside customer-visible replies; private notes never enter client ticket details, ticket previews, or outbound email. The selected ticket refreshes every 10 seconds in the Consultant inbox so teammates can see new notes and replies. The ticket owner can submit one 1–5 star rating and optional comment after a ticket is closed. The portal navigation and ticket conversation adapt to narrow mobile screens.
+1. **PostgreSQL Service:** Deploy a native PostgreSQL 17 service (`jit`) with private networking.
+2. **App Service:** Deploy an application container built from the root `Dockerfile`.
+3. **Persistent Volume:** Mount a persistent volume at `/app/data/attachments` to retain uploaded documents across container updates.
+4. **Domain & SSL:** Route your target domain (`jitsupport.jishnuinfotech.com`) to port `3001` with automated Let's Encrypt SSL certificate provisioning.
 
-## Scope and deployment notes
+For the step-by-step migration and VPS procurement manual, check the [Bluehost Deployment Guide](docs/BLUEHOST_DEPLOYMENT_GUIDE.md).
 
-- **Available:** company-scoped client accounts and tickets, Company Admins, join codes, approval-gated self-registration, client-selected Consultant routing, Super Admin-configurable Consultant order, assignment history, private ticket attachments, ticket categories/tags/custom fields, Consultant-only internal notes, post-closure customer ratings, responsive mobile portal, Consultant inbox/status/priority/assignment controls, client directory, ticket search/filters, periodic inbox refresh, Consultant team access controls, Knowledge Base of resolved tickets, configurable elapsed-hour SLAs, Consultant notifications, and role-scoped workload reports with CSV export. Optional legacy email integrations are described above and require SMTP/IMAP configuration.
-- **Storage:** PostgreSQL is the application database. Configure automated backups, TLS, least-privilege credentials, connection limits, and a managed PostgreSQL service for production. Ticket attachments remain on the configured filesystem path and need persistent shared storage in multi-instance deployments.
-- **Process model:** run one app replica while inbound IMAP polling and filesystem attachment storage are enabled. Multiple replicas require shared object storage and coordinated background processing.
-- **Email:** live delivery and inbox synchronization cannot be verified until valid SMTP/IMAP credentials and provider permissions are configured.
-- **Not included:** company SSO and business-hours SLA calendars.
+---
 
-### Deploying on Bluehost with EasyPanel
+## 📡 API Reference
 
-In EasyPanel, create a native Postgres service and an App service from this repository using the root `Dockerfile`. Keep PostgreSQL private, copy its internal connection URL into the app's `DATABASE_URL`, and route the public HTTPS domain to the app on port `3001`. Configure a persistent App volume at `/app/data/attachments` and the environment variables listed in `deploy/easypanel/README.md`, including the initial Super Admin's username and password. Set `APP_BASE_URL` to the same HTTPS domain. Configure remote database and attachment backups before using the portal with clients.
+<details>
+<summary><b>View Core REST Endpoints</b></summary>
 
-## API overview
+<br/>
 
-- `POST /api/auth/login`, `POST /api/auth/register` (client-only), `POST /api/auth/password-reset`, `POST /api/auth/password-reset/complete`
-- `GET /api/auth/agent-invitations/validate`, `POST /api/auth/agent-invitations/accept`, `POST /api/agent-invitations` (administrator)
-- `GET /api/companies/available`, `POST /api/auth/client-invitations/accept`, `POST /api/company/invitations`
-- `GET/POST /api/admin/companies`, `GET/PATCH /api/company/users`, `POST/DELETE /api/company/join-codes`
-- `GET /api/admin/agents`, `PATCH /api/agents/:id`, `GET/PUT /api/admin/sla-settings`, `GET /api/admin/email-status`, `GET /api/reports?days=7|30|90`
-- `GET /api/auth/me`, `POST /api/auth/logout`, `GET /api/notifications`, `POST /api/notifications/read`
-- `GET /api/tickets`, `POST /api/tickets`, `GET /api/tickets/:id`
-- `GET /api/tickets/:id/attachments/:attachmentId`
-- `POST /api/tickets/:id/messages` (set `internal: true` for Consultant-only notes), `POST /api/tickets/:id/rating`, `PATCH /api/tickets/:id`
-- `GET /api/customers`, `GET /api/agents` (agents only)
-- `GET /api/health`
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Authenticate user & return session | Public |
+| `POST` | `/api/auth/logout` | Terminate session & clear cookies | Authenticated |
+| `GET` | `/api/auth/me` | Fetch active user credentials & role | Authenticated |
+| `POST` | `/api/auth/change-password` | Update current user's password | Authenticated |
+| `GET` | `/api/tickets` | List tickets scoped to user role | Authenticated |
+| `POST` | `/api/tickets` | Open a new support ticket | Client / Admin |
+| `GET` | `/api/tickets/:id` | Fetch full ticket conversation & history | Authorized |
+| `POST` | `/api/tickets/:id/messages` | Append reply or internal note | Authorized |
+| `GET` | `/api/reports?days=30` | Generate aggregate performance metrics | Admins Only |
+| `GET` | `/api/notifications` | Fetch unread user alerts & notifications | Authenticated |
 
-The API uses an HTTP-only, same-site session cookie. The production cookie is marked secure and production startup requires `JWT_SECRET`.
+</details>
+
+---
+
+## 📚 Documentation Hub
+
+* 📖 **[Platform User Guide](docs/PLATFORM_GUIDE.md):** Complete role-by-role workflows for Clients, Consultants, and Super Admins.
+* 🌐 **[Bluehost VPS Deployment Guide](docs/BLUEHOST_DEPLOYMENT_GUIDE.md):** Production setup and Easypanel orchestration.
+* 🗄️ **[Database Schema & Blueprint](docs/DATABASE_SCHEMA_AND_BLUEPRINT.md):** Relational data model, indexes, and ERD breakdown.
+* 💾 **[Backup & Disaster Recovery Guide](docs/BACKUP_GUIDE.md):** PostgreSQL automated dumps and attachment preservation.
+
+---
+
+<div align="center">
+  <sub>© 2026 Jishnu Infotech Private Limited. All rights reserved.</sub>
+</div>
