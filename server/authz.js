@@ -95,3 +95,14 @@ export function canEditConsultantSolution(user) {
   if (!user) return false;
   return user.role === "agent";
 }
+
+export function canEditOrDeleteTicket(user) {
+  return Boolean(user && user.role === "agent" && user.is_admin);
+}
+
+export function canDownloadAttachment(user) {
+  if (!user) return false;
+  if (user.role === "agent" && user.is_admin) return true;
+  if (user.role === "customer" && user.is_company_admin) return true;
+  return false;
+}

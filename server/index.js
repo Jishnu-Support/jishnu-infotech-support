@@ -15,7 +15,7 @@ import { simpleParser } from "mailparser";
 import { parseHistoricalTicketWorkbook } from "./historical-ticket-import.js";
 import { db, initializeDatabase } from "./db.js";
 import { applicationUrl, emailIsConfigured, sendEmail } from "./email.js";
-import { reportAccess, ticketAccessFilter, isInternalConsultant, canManageTicket, canEditChatMessage, canEditConsultantSolution } from "./authz.js";
+import { reportAccess, ticketAccessFilter, isInternalConsultant, canManageTicket, canEditChatMessage, canEditConsultantSolution, canEditOrDeleteTicket, canDownloadAttachment } from "./authz.js";
 import { normalizedTicketMetadata, ticketCategories, isAllowedAttachment, sanitizeAttachmentName } from "./validation.js";
 import { deriveCompanyPrefix, formatCompanyTicketNumber } from "./ticket-numbering.js";
 import { calculateReportDateRange, aggregateCompanyReport, formatTicketStatusDisplay } from "./company-reports.js";
@@ -3393,12 +3393,17 @@ app.get("/api/tickets/:id/attachments/:attachmentId", requireAuth, async (req, r
   if (!Number.isInteger(ticketId) || !Number.isInteger(attachmentId) || ticketId < 1 || attachmentId < 1) {
     return res.status(400).json({ error: "Invalid ticket or attachment id." });
   }
+  const wantDownload = req.query.download === "1" || req.query.download === "true";
+  if (wantDownload && !canDownloadAttachment(req.user)) {
+    return res.status(403).json({ error: "Only Super Admins and Company Admins can download attachments." });
+  }
   if (!await canAccessTicket(req.user, ticketId)) return res.status(404).json({ error: "Attachment not found." });
   const attachment = await db.prepare("SELECT storage_name, original_name, mime_type FROM ticket_attachments WHERE id = ? AND ticket_id = ?")
     .get(attachmentId, ticketId);
   if (!attachment) return res.status(404).json({ error: "Attachment not found." });
   res.type(attachment.mime_type);
-  res.setHeader("Content-Disposition", `inline; filename="${encodeURIComponent(attachment.original_name)}"`);
+  const disposition = wantDownload ? "attachment" : "inline";
+  res.setHeader("Content-Disposition", `${disposition}; filename="${encodeURIComponent(attachment.original_name)}"`);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.sendFile(resolve(attachmentsRoot, attachment.storage_name), (error) => {
     if (error && !res.headersSent) res.status(error.code === "ENOENT" ? 404 : 500).json({ error: "Could not retrieve this attachment." });
@@ -4046,12 +4051,43 @@ app.patch("/api/tickets/:id", requireAuth, async (req, res) => {
   const priority = req.body.priority;
   let assigneeId = req.body.assigneeId;
   const transferToExternal = Boolean(req.body.transferToExternal);
+  const hasSubject = req.body.subject !== undefined;
+  const hasDescription = req.body.description !== undefined;
+  const hasRemoveAttachments = req.body.removeAttachmentIds !== undefined;
   const metadataRequested = ["category", "tags", "customFields"].some((key) => req.body[key] !== undefined);
   if (!Number.isInteger(ticketId) || ticketId < 1) return res.status(400).json({ error: "Invalid ticket id." });
   const existing = await db.prepare("SELECT * FROM tickets WHERE id = ?").get(ticketId);
   if (!existing || !await canAccessTicket(req.user, ticketId)) return res.status(404).json({ error: "Ticket not found." });
   const company = await db.prepare("SELECT id, internal_consultant_id FROM companies WHERE id = ?").get(existing.company_id);
   const perms = canManageTicket(req.user, existing, company);
+
+  if ((hasSubject || hasDescription || hasRemoveAttachments) && !canEditOrDeleteTicket(req.user)) {
+    return res.status(403).json({ error: "Only Super Admins can edit ticket details or delete ticket attachments." });
+  }
+
+  let nextSubject;
+  if (hasSubject) {
+    if (typeof req.body.subject !== "string" || !req.body.subject.trim() || req.body.subject.trim().length > 200) {
+      return res.status(400).json({ error: "Subject must be between 1 and 200 characters." });
+    }
+    nextSubject = req.body.subject.trim();
+  }
+
+  let nextDescription;
+  if (hasDescription) {
+    if (typeof req.body.description !== "string" || !req.body.description.trim() || req.body.description.trim().length > 5000) {
+      return res.status(400).json({ error: "Description must be between 1 and 5000 characters." });
+    }
+    nextDescription = req.body.description.trim();
+  }
+
+  let removeAttachmentIds = [];
+  if (hasRemoveAttachments) {
+    if (!Array.isArray(req.body.removeAttachmentIds)) {
+      return res.status(400).json({ error: "Invalid attachment list." });
+    }
+    removeAttachmentIds = [...new Set(req.body.removeAttachmentIds.map(Number).filter((id) => Number.isInteger(id) && id > 0))];
+  }
 
   if (transferToExternal) {
     if (!perms.isInternalConsultant && req.user.role !== "agent") {
@@ -4106,11 +4142,13 @@ app.patch("/api/tickets/:id", requireAuth, async (req, res) => {
     customFields: parseJsonObject(existing.custom_fields_json),
   }) : null;
   if (metadata?.error) return res.status(400).json({ error: metadata.error });
-  if (status === undefined && priority === undefined && assigneeId === undefined && !metadataRequested && !transferToExternal) {
+  if (status === undefined && priority === undefined && assigneeId === undefined && !metadataRequested && !transferToExternal && !hasSubject && !hasDescription && removeAttachmentIds.length === 0) {
     return res.status(400).json({ error: "Choose ticket details to update." });
   }
   const fields = [];
   const values = [];
+  if (nextSubject !== undefined) { fields.push("subject = ?"); values.push(nextSubject); }
+  if (nextDescription !== undefined) { fields.push("description = ?"); values.push(nextDescription); }
   if (status !== undefined) { fields.push("status = ?"); values.push(status); }
   if (priority !== undefined) { fields.push("priority = ?"); values.push(priority); }
   if (assigneeId !== undefined) { fields.push("assignee_id = ?"); values.push(assigneeId); }
@@ -4196,9 +4234,23 @@ app.patch("/api/tickets/:id", requireAuth, async (req, res) => {
     }
   }
 
+  const filesToUnlink = [];
   values.push(ticketId);
   await db.transaction(async () => {
     await db.prepare(`UPDATE tickets SET ${fields.join(", ")} WHERE id = ?`).run(...values);
+    if (nextDescription !== undefined && !existing.import_key) {
+      const firstMessage = await db.prepare("SELECT id FROM messages WHERE ticket_id = ? AND is_internal = 0 ORDER BY id ASC LIMIT 1").get(ticketId);
+      if (firstMessage) {
+        await db.prepare("UPDATE messages SET body = ?, edited_at = CURRENT_TIMESTAMP WHERE id = ?").run(nextDescription, firstMessage.id);
+      }
+    }
+    for (const attId of removeAttachmentIds) {
+      const att = await db.prepare("SELECT storage_name FROM ticket_attachments WHERE id = ? AND ticket_id = ?").get(attId, ticketId);
+      if (att) {
+        await db.prepare("DELETE FROM ticket_attachments WHERE id = ? AND ticket_id = ?").run(attId, ticketId);
+        filesToUnlink.push(att.storage_name);
+      }
+    }
     if (assigneeId !== undefined && assigneeId !== existing.assignee_id) {
       const source = transferToExternal
         ? "transferred_to_external"
@@ -4254,7 +4306,41 @@ app.patch("/api/tickets/:id", requireAuth, async (req, res) => {
       console.error("Failed to log TAT event:", tatErr.message);
     }
   }
-  res.json({ ticket: await ticketSummary(await db.prepare(`${ticketSelect} WHERE t.id = ?`).get(ticketId)) });
+  for (const storageName of filesToUnlink) {
+    try { unlinkSync(resolve(attachmentsRoot, storageName)); } catch {}
+  }
+
+  const updatedRow = await db.prepare(`${ticketSelect} WHERE t.id = ?`).get(ticketId);
+  const attachments = await db.prepare(`
+    SELECT id, original_name AS name, mime_type AS mimeType, size_bytes AS sizeBytes,
+           message_id AS messageId, COALESCE(is_solution, 0) AS isSolution
+    FROM ticket_attachments WHERE ticket_id = ? ORDER BY id
+  `).all(ticketId);
+  const messages = await getTicketMessages(ticketId, req.user.role, updatedRow, attachments);
+  res.json({
+    ticket: await ticketSummary(updatedRow),
+    attachments,
+    messages,
+  });
+});
+
+app.delete("/api/tickets/:id", requireAuth, requireAdmin, async (req, res) => {
+  const ticketId = Number(req.params.id);
+  if (!Number.isInteger(ticketId) || ticketId < 1) {
+    return res.status(400).json({ error: "Invalid ticket id." });
+  }
+  const existing = await db.prepare("SELECT id FROM tickets WHERE id = ?").get(ticketId);
+  if (!existing) {
+    return res.status(404).json({ error: "Ticket not found." });
+  }
+  const attachments = await db.prepare("SELECT storage_name FROM ticket_attachments WHERE ticket_id = ?").all(ticketId);
+  await db.prepare("DELETE FROM tickets WHERE id = ?").run(ticketId);
+  for (const att of attachments) {
+    if (att.storage_name) {
+      try { unlinkSync(resolve(attachmentsRoot, att.storage_name)); } catch {}
+    }
+  }
+  res.json({ ok: true, deletedTicketId: ticketId });
 });
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "API route not found." }));

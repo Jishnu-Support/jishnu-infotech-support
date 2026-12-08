@@ -2404,3 +2404,16 @@ h1, h2, p { margin-top: 0; }
   align-items: center;
   gap: 6px;
 }
+
+.detail-action-btn { height: 26px; padding: 0 8px; font-size: 10px; gap: 4px; }
+.detail-action-danger { color: #dc2626; }
+.detail-action-danger:hover { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.attachment-actions { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; flex: none; }
+.attachment-download-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 4px; color: #0f766e; background: #f0fdfa; border: 1px solid #ccfbf1; text-decoration: none; transition: all .15s ease; }
+.attachment-download-btn:hover { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+.edit-ticket-attachments { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.attachment-marked-remove { opacity: 0.55; text-decoration: line-through; background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+.delete-confirm-modal { max-width: 440px; }
+.delete-confirm-copy { margin: 0; padding: 14px 20px; font-size: 12px; line-height: 1.5; color: #334155; }
+.button-danger { background: #dc2626; color: #ffffff; border: 1px solid #b91c1c; }
+.button-danger:hover:not(:disabled) { background: #b91c1c; }

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reportAccess, ticketAccessFilter, isInternalConsultant, canManageTicket, canEditChatMessage, canEditConsultantSolution } from "../server/authz.js";
+import { reportAccess, ticketAccessFilter, isInternalConsultant, canManageTicket, canEditChatMessage, canEditConsultantSolution, canEditOrDeleteTicket, canDownloadAttachment } from "../server/authz.js";
 import { normalizedTicketMetadata, isAllowedAttachment, sanitizeAttachmentName } from "../server/validation.js";
 import {
   priorityLabel,
@@ -590,4 +590,20 @@ test("password change validation requirements", () => {
   const maxLength = 128;
   assert.equal("short".length < minLength, true);
   assert.equal("validPassword123!".length >= minLength && "validPassword123!".length <= maxLength, true);
+});
+
+test("canEditOrDeleteTicket allows only Super Admins", () => {
+  assert.equal(canEditOrDeleteTicket({ role: "agent", is_admin: 1 }), true);
+  assert.equal(canEditOrDeleteTicket({ role: "agent", is_admin: 0 }), false);
+  assert.equal(canEditOrDeleteTicket({ role: "customer", is_company_admin: 1 }), false);
+  assert.equal(canEditOrDeleteTicket({ role: "customer", is_company_admin: 0 }), false);
+  assert.equal(canEditOrDeleteTicket(null), false);
+});
+
+test("canDownloadAttachment allows only Super Admins and Company Admins", () => {
+  assert.equal(canDownloadAttachment({ role: "agent", is_admin: 1 }), true);
+  assert.equal(canDownloadAttachment({ role: "customer", is_company_admin: 1 }), true);
+  assert.equal(canDownloadAttachment({ role: "agent", is_admin: 0 }), false);
+  assert.equal(canDownloadAttachment({ role: "customer", is_company_admin: 0 }), false);
+  assert.equal(canDownloadAttachment(null), false);
 });

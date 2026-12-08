@@ -18,7 +18,7 @@ import {
   Activity, ArrowDown, ArrowDownUp, ArrowLeft, ArrowRight, ArrowRightLeft, ArrowUp, BarChart3, Bell, BellRing, BellOff, Check,
   CheckCheck, CheckCircle2, CircleHelp, Clock3, Inbox, LogOut, MessageCircle, Building2, ClipboardPlus,
   Download, Paperclip, Plus, RefreshCw, Search, Send, Settings2, ShieldCheck, Sparkles, UserRound, Users, X, BookOpen, Megaphone, Pencil, ExternalLink, Youtube,
-  FileText, FileSpreadsheet, FileArchive, Copy, ZoomIn, ZoomOut, RotateCcw, File as FileIcon, FileDown, Calendar, Layers, Lock,
+  FileText, FileSpreadsheet, FileArchive, Copy, ZoomIn, ZoomOut, RotateCcw, File as FileIcon, FileDown, Calendar, Layers, Lock, Trash2,
 } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -821,7 +821,7 @@ function FileContentRenderer({ file }: { file: PlatformFilePreview }) {
   );
 }
 
-function PlatformFileViewer({ file, onClose }: { file: PlatformFilePreview; onClose: () => void }) {
+function PlatformFileViewer({ file, onClose, canDownload = false }: { file: PlatformFilePreview; onClose: () => void; canDownload?: boolean }) {
   const category = useMemo(() => getFileCategory(file.name, file.mimeType), [file.name, file.mimeType]);
 
   useEffect(() => {
@@ -857,6 +857,16 @@ function PlatformFileViewer({ file, onClose }: { file: PlatformFilePreview; onCl
             <small>{formatBytes(file.sizeBytes)}</small>
           </div>
           <div className="platform-viewer-header-actions">
+            {canDownload && file.url.includes("/api/tickets/") && (
+              <a
+                href={`${file.url}${file.url.includes("?") ? "&" : "?"}download=1`}
+                download={file.name}
+                className="button button-quiet"
+                title="Download attachment"
+              >
+                <Download size={14} /> <span>Download</span>
+              </a>
+            )}
             <a href={viewerTabUrl} target="_blank" rel="noopener noreferrer" className="button button-quiet" title="Open in separate tab">
               <ExternalLink size={14} /> <span>Open in other tab</span>
             </a>
@@ -881,6 +891,20 @@ function StandaloneFileViewerPage() {
   const name = params.get("name") || "Document";
   const mimeType = params.get("mime") || "";
   const sizeBytes = Number(params.get("size")) || 0;
+
+  const [canDownload, setCanDownload] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const u = data?.user;
+        if (u && ((u.role === "agent" && u.isAdmin) || (u.role === "customer" && u.isCompanyAdmin))) {
+          setCanDownload(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const file: PlatformFilePreview = useMemo(() => ({
     name,
@@ -915,6 +939,16 @@ function StandaloneFileViewerPage() {
           <small>{formatBytes(file.sizeBytes)}</small>
         </div>
         <div className="platform-viewer-header-actions">
+          {canDownload && file.url.includes("/api/tickets/") && (
+            <a
+              href={`${file.url}${file.url.includes("?") ? "&" : "?"}download=1`}
+              download={file.name}
+              className="button button-quiet"
+              title="Download attachment"
+            >
+              <Download size={14} /> <span>Download</span>
+            </a>
+          )}
           <button type="button" className="button button-quiet" onClick={() => window.close()} title="Close tab">
             <X size={15} /> <span>Close</span>
           </button>
@@ -1089,6 +1123,16 @@ function App() {
   const [solutionFiles, setSolutionFiles] = useState<File[]>([]);
   const [removedSolutionAttachmentIds, setRemovedSolutionAttachmentIds] = useState<number[]>([]);
   const [savingSolution, setSavingSolution] = useState(false);
+  const [editingTicket, setEditingTicket] = useState(false);
+  const [editTicketSubject, setEditTicketSubject] = useState("");
+  const [editTicketDescription, setEditTicketDescription] = useState("");
+  const [editTicketCategory, setEditTicketCategory] = useState<TicketCategory>("Other");
+  const [editTicketPriority, setEditTicketPriority] = useState<Priority>("normal");
+  const [editTicketStatus, setEditTicketStatus] = useState<Status>("open");
+  const [removedTicketAttachmentIds, setRemovedTicketAttachmentIds] = useState<number[]>([]);
+  const [savingTicketEdit, setSavingTicketEdit] = useState(false);
+  const [confirmDeleteTicket, setConfirmDeleteTicket] = useState(false);
+  const [deletingTicket, setDeletingTicket] = useState(false);
   const solutionFileInputRef = useRef<HTMLInputElement>(null);
   const editFileInputRef = useRef<HTMLInputElement>(null);
   const replyFileInputRef = useRef<HTMLInputElement>(null);
@@ -1185,6 +1229,9 @@ function App() {
     setSolutionConsultant("");
     setSolutionFiles([]);
     setRemovedSolutionAttachmentIds([]);
+    setEditingTicket(false);
+    setRemovedTicketAttachmentIds([]);
+    setConfirmDeleteTicket(false);
   }, [selectedId]);
 
   useEffect(() => {
@@ -1929,6 +1976,81 @@ function App() {
   const canChangeAssignment = Boolean(selectedTicket && (
     isAgent && (isSuperAdmin || selectedTicket.assignee?.id === user.id)
   ));
+  const canDownloadAttachments = isSuperAdmin || isCompanyAdmin;
+
+  function openEditTicketModal() {
+    if (!selectedTicket || !isSuperAdmin) return;
+    setEditTicketSubject(selectedTicket.subject);
+    setEditTicketDescription(selectedTicket.description || "");
+    setEditTicketCategory((selectedTicket.category as TicketCategory) || "Other");
+    setEditTicketPriority(selectedTicket.priority);
+    setEditTicketStatus(selectedTicket.status);
+    setRemovedTicketAttachmentIds([]);
+    setEditingTicket(true);
+  }
+
+  async function saveEditedTicket(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedTicket || !isSuperAdmin) return;
+    setSavingTicketEdit(true);
+    setActionError("");
+    setActionMessage("");
+    try {
+      const res = await api<{ ticket: Ticket; attachments?: TicketAttachment[]; messages?: Message[] }>(
+        `/tickets/${selectedTicket.id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            subject: editTicketSubject,
+            description: editTicketDescription,
+            category: editTicketCategory,
+            priority: editTicketPriority,
+            status: editTicketStatus,
+            removeAttachmentIds: removedTicketAttachmentIds,
+          }),
+        }
+      );
+      setDetail((current) =>
+        current
+          ? {
+              ...current,
+              ticket: res.ticket,
+              attachments: res.attachments ?? current.attachments,
+              messages: res.messages ?? current.messages,
+            }
+          : null
+      );
+      await refreshTickets();
+      setEditingTicket(false);
+      setRemovedTicketAttachmentIds([]);
+      setActionMessage("Ticket updated successfully.");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not update ticket.");
+    } finally {
+      setSavingTicketEdit(false);
+    }
+  }
+
+  async function deleteSelectedTicket() {
+    if (!selectedTicket || !isSuperAdmin) return;
+    setDeletingTicket(true);
+    setActionError("");
+    setActionMessage("");
+    try {
+      await api<{ ok: boolean }>(`/tickets/${selectedTicket.id}`, {
+        method: "DELETE",
+      });
+      setConfirmDeleteTicket(false);
+      setSelectedId(null);
+      setDetail(null);
+      await refreshTickets();
+      setActionMessage("Ticket and its attachments were permanently deleted.");
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Could not delete ticket.");
+    } finally {
+      setDeletingTicket(false);
+    }
+  }
   const heading = isAgent
     ? (activeView === "internal-tickets" ? "Internal Tickets" : activeView === "assigned" ? "Assigned to me" : "Support inbox")
     : activeView === "assigned"
@@ -2416,7 +2538,29 @@ function App() {
                     <span>Tickets</span>
                   </button>
                   <div className="detail-title-wrap"><span className="ticket-number">{selectedTicket.ticketNumber || `#${String(selectedTicket.id).padStart(4, "0")}`}</span><h2>{selectedTicket.subject}</h2></div>
-                  <div className="detail-actions"><button className="icon-button" aria-label="Close ticket detail" onClick={() => setSelectedId(null)}><X size={18} /></button></div>
+                  <div className="detail-actions">
+                    {isSuperAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          className="button button-quiet detail-action-btn"
+                          onClick={openEditTicketModal}
+                          title="Edit ticket details and manage attachments"
+                        >
+                          <Pencil size={13} /> <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="button button-quiet detail-action-btn detail-action-danger"
+                          onClick={() => setConfirmDeleteTicket(true)}
+                          title="Delete ticket and all attachments"
+                        >
+                          <Trash2 size={13} /> <span>Delete</span>
+                        </button>
+                      </>
+                    )}
+                    <button className="icon-button" aria-label="Close ticket detail" onClick={() => setSelectedId(null)}><X size={18} /></button>
+                  </div>
                 </div>
                 <div className="detail-scroll-area">
                 {selectedTicket.isInternal && (
@@ -2733,9 +2877,42 @@ function App() {
                 ) : null}
                 {detail?.attachments.length ? <div className="attachment-list" aria-label="Ticket attachments">
                   <strong className="attachment-heading">Attachments</strong>
-                  {detail.attachments.map((attachment) => <button key={attachment.id} type="button" className="ticket-attachment" onClick={() => setFilePreview({ name: attachment.name, mimeType: attachment.mimeType, sizeBytes: attachment.sizeBytes, url: `/api/tickets/${selectedTicket.id}/attachments/${attachment.id}` })}>
-                    <span className="attachment-icon"><Paperclip size={14} /></span><span><strong>{attachment.name}</strong><small>{formatBytes(attachment.sizeBytes)}</small></span><span className="attachment-view-label">View</span>
-                  </button>)}
+                  {detail.attachments.map((attachment) => {
+                    const attachmentUrl = `/api/tickets/${selectedTicket.id}/attachments/${attachment.id}`;
+                    return (
+                      <div
+                        key={attachment.id}
+                        role="button"
+                        tabIndex={0}
+                        className="ticket-attachment"
+                        onClick={() => setFilePreview({ name: attachment.name, mimeType: attachment.mimeType, sizeBytes: attachment.sizeBytes, url: attachmentUrl })}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setFilePreview({ name: attachment.name, mimeType: attachment.mimeType, sizeBytes: attachment.sizeBytes, url: attachmentUrl });
+                          }
+                        }}
+                      >
+                        <span className="attachment-icon"><Paperclip size={14} /></span>
+                        <span><strong>{attachment.name}</strong><small>{formatBytes(attachment.sizeBytes)}</small></span>
+                        <span className="attachment-actions">
+                          <span className="attachment-view-label">View</span>
+                          {canDownloadAttachments && (
+                            <a
+                              href={`${attachmentUrl}?download=1`}
+                              download={attachment.name}
+                              className="attachment-download-btn"
+                              title={`Download ${attachment.name}`}
+                              aria-label={`Download ${attachment.name}`}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Download size={12} />
+                            </a>
+                          )}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div> : null}
                 <div className="conversation-heading"><span>Conversation</span><span>{detail?.messages.length ?? 0} messages</span></div>
                 {isAgent && <div className="internal-note-notice"><ShieldCheck size={13} /><span>Internal notes are visible only to Consultants.</span></div>}
@@ -2889,23 +3066,52 @@ function App() {
                         )}
                         {message.attachments && message.attachments.length > 0 && (
                           <div className="message-attachments" aria-label="Message attachments">
-                            {message.attachments.map((attachment) => (
-                              <button
-                                key={attachment.id}
-                                type="button"
-                                className="ticket-attachment message-attachment-item"
-                                onClick={() => setFilePreview({
-                                  name: attachment.name,
-                                  mimeType: attachment.mimeType,
-                                  sizeBytes: attachment.sizeBytes,
-                                  url: `/api/tickets/${selectedTicket.id}/attachments/${attachment.id}`,
-                                })}
-                              >
-                                <span className="attachment-icon"><Paperclip size={13} /></span>
-                                <span><strong>{attachment.name}</strong><small>{formatBytes(attachment.sizeBytes)}</small></span>
-                                <span className="attachment-view-label">View</span>
-                              </button>
-                            ))}
+                            {message.attachments.map((attachment) => {
+                              const attachmentUrl = `/api/tickets/${selectedTicket.id}/attachments/${attachment.id}`;
+                              return (
+                                <div
+                                  key={attachment.id}
+                                  role="button"
+                                  tabIndex={0}
+                                  className="ticket-attachment message-attachment-item"
+                                  onClick={() => setFilePreview({
+                                    name: attachment.name,
+                                    mimeType: attachment.mimeType,
+                                    sizeBytes: attachment.sizeBytes,
+                                    url: attachmentUrl,
+                                  })}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      setFilePreview({
+                                        name: attachment.name,
+                                        mimeType: attachment.mimeType,
+                                        sizeBytes: attachment.sizeBytes,
+                                        url: attachmentUrl,
+                                      });
+                                    }
+                                  }}
+                                >
+                                  <span className="attachment-icon"><Paperclip size={13} /></span>
+                                  <span><strong>{attachment.name}</strong><small>{formatBytes(attachment.sizeBytes)}</small></span>
+                                  <span className="attachment-actions">
+                                    <span className="attachment-view-label">View</span>
+                                    {canDownloadAttachments && (
+                                      <a
+                                        href={`${attachmentUrl}?download=1`}
+                                        download={attachment.name}
+                                        className="attachment-download-btn"
+                                        title={`Download ${attachment.name}`}
+                                        aria-label={`Download ${attachment.name}`}
+                                        onClick={(e) => e.stopPropagation()}
+                                      >
+                                        <Download size={12} />
+                                      </a>
+                                    )}
+                                  </span>
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
@@ -3316,7 +3522,188 @@ function App() {
           onSignOut={signOut}
         />
       )}
-      {filePreview && <PlatformFileViewer file={filePreview} onClose={() => setFilePreview(null)} />}
+      {editingTicket && selectedTicket && isSuperAdmin && (
+        <div
+          className="modal-scrim"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !savingTicketEdit) setEditingTicket(false);
+          }}
+        >
+          <section className="create-modal" role="dialog" aria-modal="true" aria-label="Edit ticket">
+            <div className="modal-heading">
+              <div>
+                <div className="eyebrow">SUPER ADMIN · EDIT TICKET</div>
+                <h2>{selectedTicket.ticketNumber || `#${String(selectedTicket.id).padStart(4, "0")}`}</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close edit ticket modal"
+                onClick={() => setEditingTicket(false)}
+                disabled={savingTicketEdit}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <form className="create-form" onSubmit={saveEditedTicket}>
+              <label>
+                <span>Subject *</span>
+                <input
+                  type="text"
+                  value={editTicketSubject}
+                  onChange={(e) => setEditTicketSubject(e.target.value)}
+                  maxLength={200}
+                  required
+                  disabled={savingTicketEdit}
+                />
+              </label>
+              <label>
+                <span>Description *</span>
+                <textarea
+                  value={editTicketDescription}
+                  onChange={(e) => setEditTicketDescription(e.target.value)}
+                  maxLength={5000}
+                  rows={5}
+                  required
+                  disabled={savingTicketEdit}
+                />
+              </label>
+              <div className="create-row-3">
+                <label>
+                  <span>Status</span>
+                  <select value={editTicketStatus} onChange={(e) => setEditTicketStatus(e.target.value as Status)} disabled={savingTicketEdit}>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In progress</option>
+                    <option value="waiting">Waiting</option>
+                    <option value="resolved">Closed</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Priority</span>
+                  <select value={editTicketPriority} onChange={(e) => setEditTicketPriority(e.target.value as Priority)} disabled={savingTicketEdit}>
+                    <option value="low">Low</option>
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Category</span>
+                  <select value={editTicketCategory} onChange={(e) => setEditTicketCategory(e.target.value as TicketCategory)} disabled={savingTicketEdit}>
+                    <option value="Functional">Functional</option>
+                    <option value="Technical">Technical</option>
+                    <option value="Account access">Account access</option>
+                    <option value="Billing">Billing</option>
+                    <option value="Technical support">Technical support</option>
+                    <option value="Feature request">Feature request</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+              </div>
+              {detail?.attachments && detail.attachments.length > 0 && (
+                <div className="edit-ticket-attachments">
+                  <span className="solution-section-label">Ticket attachments ({detail.attachments.length - removedTicketAttachmentIds.length} kept)</span>
+                  <div className="solution-attachment-chips">
+                    {detail.attachments.map((att) => {
+                      const markedForRemoval = removedTicketAttachmentIds.includes(att.id);
+                      return (
+                        <span
+                          key={att.id}
+                          className={`solution-attachment-chip ${markedForRemoval ? "attachment-marked-remove" : ""}`}
+                        >
+                          <Paperclip size={12} />
+                          <span title={att.name}>{att.name}</span>
+                          <small>({formatBytes(att.sizeBytes)})</small>
+                          <button
+                            type="button"
+                            title={markedForRemoval ? "Restore attachment" : "Delete attachment"}
+                            onClick={() =>
+                              setRemovedTicketAttachmentIds((prev) =>
+                                prev.includes(att.id) ? prev.filter((id) => id !== att.id) : [...prev, att.id]
+                              )
+                            }
+                            disabled={savingTicketEdit}
+                          >
+                            {markedForRemoval ? <RotateCcw size={12} /> : <Trash2 size={12} />}
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="button button-quiet"
+                  onClick={() => setEditingTicket(false)}
+                  disabled={savingTicketEdit}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="button button-primary"
+                  disabled={savingTicketEdit || !editTicketSubject.trim() || !editTicketDescription.trim()}
+                >
+                  {savingTicketEdit ? "Saving…" : "Save changes"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
+      {confirmDeleteTicket && selectedTicket && isSuperAdmin && (
+        <div
+          className="modal-scrim"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !deletingTicket) setConfirmDeleteTicket(false);
+          }}
+        >
+          <section className="create-modal delete-confirm-modal" role="dialog" aria-modal="true" aria-label="Confirm delete ticket">
+            <div className="modal-heading">
+              <div>
+                <div className="eyebrow" style={{ color: "#dc2626" }}>PERMANENT ACTION</div>
+                <h2>Delete Ticket {selectedTicket.ticketNumber || `#${String(selectedTicket.id).padStart(4, "0")}`}?</h2>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close delete confirmation"
+                onClick={() => setConfirmDeleteTicket(false)}
+                disabled={deletingTicket}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="delete-confirm-copy">
+              Are you sure you want to permanently delete <strong>{selectedTicket.subject}</strong>? This will delete all messages, TAT history, and{" "}
+              <strong>{detail?.attachments.length ?? 0}</strong> attachment(s) from the server. This action cannot be undone.
+            </p>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="button button-quiet"
+                onClick={() => setConfirmDeleteTicket(false)}
+                disabled={deletingTicket}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="button button-danger"
+                onClick={deleteSelectedTicket}
+                disabled={deletingTicket}
+              >
+                <Trash2 size={14} /> {deletingTicket ? "Deleting…" : "Delete Ticket"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+      {filePreview && <PlatformFileViewer file={filePreview} onClose={() => setFilePreview(null)} canDownload={canDownloadAttachments} />}
     </div>
   );
 }
