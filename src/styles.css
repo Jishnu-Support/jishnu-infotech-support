@@ -2995,10 +2995,10 @@ h1, h2, p { margin-top: 0; }
   50% { opacity: 0.35; transform: scale(0.82); }
 }
 
-/* 2. Synchronized Hanging Swing + Perfect Santa Jumping & Cleaning All 4 Tiles */
+/* 2. Synchronized Hanging Swing (from Topbar Lights) + Slow Tile Cleaning + Snow Fall */
 .metrics-row-festive {
   position: relative;
-  margin-top: 26px;
+  margin-top: 28px;
 }
 
 .festive-choreo-stage {
@@ -3010,27 +3010,27 @@ h1, h2, p { margin-top: 0; }
 
 .festive-choreo-swing {
   position: absolute;
-  top: 0;
+  top: -136px;
   left: 12.5%;
   width: 44px;
-  height: 32px;
+  height: 168px;
   margin-left: -22px;
   transform-origin: top center;
-  animation: choreoSwingPath 16s ease-in-out infinite;
+  animation: choreoSwingPath 26s ease-in-out infinite;
 }
 
 .choreo-swing-ropes {
   position: relative;
   width: 100%;
-  height: 27px;
+  height: 163px;
 }
 
 .choreo-rope {
   position: absolute;
   top: 0;
   width: 1.5px;
-  height: 27px;
-  background: linear-gradient(180deg, #fbbf24, #d97706);
+  height: 163px;
+  background: linear-gradient(180deg, rgba(251, 191, 36, 0.35) 0%, #fbbf24 40%, #d97706 100%);
 }
 .choreo-rope.left { left: 7px; }
 .choreo-rope.right { right: 7px; }
@@ -3040,17 +3040,17 @@ h1, h2, p { margin-top: 0; }
   height: 5px;
   border-radius: 3px;
   background: #92400e;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 @keyframes choreoSwingPath {
-  0%, 8% { left: 12.5%; transform: rotate(-4deg); }
-  14% { left: 22%; transform: rotate(3deg); }
-  35% { left: 52%; transform: rotate(-3deg); }
-  58% { left: 78%; transform: rotate(3deg); }
-  72%, 78% { left: 87.5%; transform: rotate(0deg); }
-  88% { left: 50%; transform: rotate(-5deg); }
-  96%, 100% { left: 12.5%; transform: rotate(-4deg); }
+  0%, 8% { left: 12.5%; transform: rotate(-3deg); }
+  18% { left: 26%; transform: rotate(2.5deg); }
+  38% { left: 52%; transform: rotate(-2.5deg); }
+  58% { left: 76%; transform: rotate(2.5deg); }
+  74%, 80% { left: 87.5%; transform: rotate(0deg); }
+  90% { left: 50%; transform: rotate(-4deg); }
+  97%, 100% { left: 12.5%; transform: rotate(-3deg); }
 }
 
 .festive-choreo-santa {
@@ -3060,36 +3060,36 @@ h1, h2, p { margin-top: 0; }
   width: 46px;
   height: 46px;
   margin-left: -23px;
-  animation: choreoSantaPath 16s ease-in-out infinite;
+  animation: choreoSantaPath 26s ease-in-out infinite;
   will-change: left, top, transform;
 }
 
 .perfect-santa-svg {
   width: 46px;
   height: 46px;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.38));
 }
 
 .choreo-clean-shade {
   position: absolute;
-  left: -6px;
-  right: -6px;
+  left: -8px;
+  right: -8px;
   bottom: -2px;
   height: 12px;
   border-radius: 999px;
-  background: radial-gradient(ellipse, rgba(224, 242, 254, 0.72) 0%, rgba(186, 230, 253, 0) 75%);
+  background: radial-gradient(ellipse, rgba(224, 242, 254, 0.78) 0%, rgba(186, 230, 253, 0) 75%);
   opacity: 0;
-  animation: choreoShadePulse 16s linear infinite;
+  animation: choreoShadePulse 26s linear infinite;
 }
 
 .choreo-clean-flakes {
   position: absolute;
-  right: -12px;
+  right: -14px;
   bottom: 2px;
-  width: 24px;
-  height: 22px;
+  width: 28px;
+  height: 26px;
   opacity: 0;
-  animation: choreoShadePulse 16s linear infinite;
+  animation: choreoShadePulse 26s linear infinite;
 }
 
 .choreo-clean-flakes span {
@@ -3102,49 +3102,56 @@ h1, h2, p { margin-top: 0; }
 }
 .choreo-clean-flakes .cf1 { left: 2px; top: 8px; }
 .choreo-clean-flakes .cf2 { left: 10px; top: 3px; }
-.choreo-clean-flakes .cf3 { left: 15px; top: 11px; }
+.choreo-clean-flakes .cf3 { left: 16px; top: 11px; }
+.choreo-clean-flakes .cf4 { left: 6px; top: 15px; width: 3px; height: 3px; }
+.choreo-clean-flakes .cf5 { left: 20px; top: 6px; width: 3.5px; height: 3.5px; }
+.choreo-clean-flakes .cf6 { left: 12px; top: 18px; width: 3px; height: 3px; }
 
 @keyframes choreoShadePulse {
-  0%, 13%, 25%, 29%, 41%, 45%, 57%, 61%, 73%, 100% { opacity: 0; transform: scale(0.8); }
-  16%, 22%, 32%, 38%, 48%, 54%, 64%, 70% { opacity: 1; transform: scale(1.1); }
+  0%, 11%, 26%, 30%, 44%, 48%, 61%, 65%, 75%, 100% { opacity: 0; transform: scale(0.8); }
+  14%, 23%, 33%, 41%, 51%, 58%, 68%, 73% { opacity: 1; transform: scale(1.1); }
 }
 
 @keyframes choreoSantaPath {
   /* Sitting on left-top hanging swing */
-  0%, 8% { left: 12.5%; top: -12px; transform: translateY(0) scale(1); }
+  0%, 7% { left: 12.5%; top: -12px; transform: translateY(0) scale(1); }
   /* Jump down onto Tile 1 */
-  11% { left: 12.5%; top: -24px; transform: rotate(-6deg); }
-  14% { left: 12.5%; top: 8px; transform: rotate(0deg); }
-  /* Clean Tile 1 */
-  17%, 21% { left: 14.5%; top: 10px; transform: rotate(6deg); }
-  24% { left: 12.5%; top: 8px; transform: rotate(0deg); }
+  10% { left: 12.5%; top: -24px; transform: rotate(-6deg); }
+  13% { left: 12.5%; top: 8px; transform: rotate(0deg); }
+  /* Slow deliberate sweep/clean across Tile 1 */
+  16% { left: 10%; top: 10px; transform: rotate(-4deg); }
+  20% { left: 15%; top: 10px; transform: rotate(6deg); }
+  24% { left: 18%; top: 9px; transform: rotate(8deg); }
   /* Jump to Tile 2 */
-  27% { left: 25%; top: -18px; transform: rotate(-5deg); }
+  27% { left: 28%; top: -18px; transform: rotate(-5deg); }
   30% { left: 37.5%; top: 8px; transform: rotate(0deg); }
-  /* Clean Tile 2 */
-  33%, 37% { left: 39.5%; top: 10px; transform: rotate(6deg); }
-  40% { left: 37.5%; top: 8px; transform: rotate(0deg); }
+  /* Slow deliberate sweep/clean across Tile 2 */
+  34% { left: 35%; top: 10px; transform: rotate(-4deg); }
+  38% { left: 40%; top: 10px; transform: rotate(6deg); }
+  42% { left: 43%; top: 9px; transform: rotate(8deg); }
   /* Jump to Tile 3 */
-  43% { left: 50%; top: -18px; transform: rotate(-5deg); }
-  46% { left: 62.5%; top: 8px; transform: rotate(0deg); }
-  /* Clean Tile 3 */
-  49%, 53% { left: 64.5%; top: 10px; transform: rotate(6deg); }
-  56% { left: 62.5%; top: 8px; transform: rotate(0deg); }
+  45% { left: 53%; top: -18px; transform: rotate(-5deg); }
+  48% { left: 62.5%; top: 8px; transform: rotate(0deg); }
+  /* Slow deliberate sweep/clean across Tile 3 */
+  52% { left: 60%; top: 10px; transform: rotate(-4deg); }
+  56% { left: 65%; top: 10px; transform: rotate(6deg); }
+  60% { left: 68%; top: 9px; transform: rotate(8deg); }
   /* Jump to Tile 4 */
-  59% { left: 75%; top: -18px; transform: rotate(-5deg); }
-  62% { left: 87.5%; top: 8px; transform: rotate(0deg); }
-  /* Clean Tile 4 */
-  65%, 69% { left: 89.5%; top: 10px; transform: rotate(6deg); }
-  72% { left: 87.5%; top: 8px; transform: rotate(0deg); }
+  63% { left: 78%; top: -18px; transform: rotate(-5deg); }
+  66% { left: 87.5%; top: 8px; transform: rotate(0deg); }
+  /* Slow deliberate sweep/clean across Tile 4 */
+  69% { left: 85%; top: 10px; transform: rotate(-4deg); }
+  72% { left: 90%; top: 10px; transform: rotate(6deg); }
+  75% { left: 88.5%; top: 9px; transform: rotate(4deg); }
   /* Jump back up onto the hanging swing at right-side top */
-  75% { left: 87.5%; top: -24px; transform: rotate(-4deg); }
-  78% { left: 87.5%; top: -12px; transform: rotate(0deg); }
-  /* Ride hanging swing back to left-top */
-  88% { left: 50%; top: -12px; transform: rotate(-5deg); }
-  96%, 100% { left: 12.5%; top: -12px; transform: rotate(-4deg); }
+  77% { left: 87.5%; top: -24px; transform: rotate(-4deg); }
+  80% { left: 87.5%; top: -12px; transform: rotate(0deg); }
+  /* Ride hanging swing smoothly back to left-top */
+  90% { left: 50%; top: -12px; transform: rotate(-4deg); }
+  97%, 100% { left: 12.5%; top: -12px; transform: rotate(-3deg); }
 }
 
-/* Visible snow settled on each of the 4 metric tiles */
+/* Visible snow settled on each of the 4 metric tiles that slowly clears */
 .choreo-tile-snow {
   position: absolute;
   top: 41px;
@@ -3154,31 +3161,98 @@ h1, h2, p { margin-top: 0; }
   box-shadow: 0 2px 8px rgba(186, 230, 253, 0.55);
   transform-origin: right center;
 }
-.choreo-tile-snow.snow-tile-1 { left: 1%; width: 22.5%; animation: tileSnow1 16s linear infinite; }
-.choreo-tile-snow.snow-tile-2 { left: 26%; width: 22.5%; animation: tileSnow2 16s linear infinite; }
-.choreo-tile-snow.snow-tile-3 { left: 51%; width: 22.5%; animation: tileSnow3 16s linear infinite; }
-.choreo-tile-snow.snow-tile-4 { left: 76%; width: 23%; animation: tileSnow4 16s linear infinite; }
+.choreo-tile-snow.snow-tile-1 { left: 1%; width: 22.5%; animation: tileSnow1 26s linear infinite; }
+.choreo-tile-snow.snow-tile-2 { left: 26%; width: 22.5%; animation: tileSnow2 26s linear infinite; }
+.choreo-tile-snow.snow-tile-3 { left: 51%; width: 22.5%; animation: tileSnow3 26s linear infinite; }
+.choreo-tile-snow.snow-tile-4 { left: 76%; width: 23%; animation: tileSnow4 26s linear infinite; }
 
 @keyframes tileSnow1 {
-  0%, 14% { opacity: 0.95; transform: scaleX(1); }
-  23%, 86% { opacity: 0; transform: scaleX(0.1); }
-  96%, 100% { opacity: 0.95; transform: scaleX(1); }
+  0%, 14% { opacity: 0.96; transform: scaleX(1); }
+  25%, 86% { opacity: 0; transform: scaleX(0.05); }
+  96%, 100% { opacity: 0.96; transform: scaleX(1); }
 }
 @keyframes tileSnow2 {
-  0%, 30% { opacity: 0.95; transform: scaleX(1); }
-  39%, 88% { opacity: 0; transform: scaleX(0.1); }
-  97%, 100% { opacity: 0.95; transform: scaleX(1); }
+  0%, 31% { opacity: 0.96; transform: scaleX(1); }
+  43%, 88% { opacity: 0; transform: scaleX(0.05); }
+  97%, 100% { opacity: 0.96; transform: scaleX(1); }
 }
 @keyframes tileSnow3 {
-  0%, 46% { opacity: 0.95; transform: scaleX(1); }
-  55%, 90% { opacity: 0; transform: scaleX(0.1); }
-  98%, 100% { opacity: 0.95; transform: scaleX(1); }
+  0%, 49% { opacity: 0.96; transform: scaleX(1); }
+  61%, 90% { opacity: 0; transform: scaleX(0.05); }
+  98%, 100% { opacity: 0.96; transform: scaleX(1); }
 }
 @keyframes tileSnow4 {
-  0%, 62% { opacity: 0.95; transform: scaleX(1); }
-  71%, 92% { opacity: 0; transform: scaleX(0.1); }
-  99%, 100% { opacity: 0.95; transform: scaleX(1); }
+  0%, 67% { opacity: 0.96; transform: scaleX(1); }
+  76%, 92% { opacity: 0; transform: scaleX(0.05); }
+  99%, 100% { opacity: 0.96; transform: scaleX(1); }
 }
+
+/* Snow pushed off each tile forms visible snow puffs and falls down */
+.choreo-tile-fall {
+  position: absolute;
+  top: 40px;
+  width: 24px;
+  height: 58px;
+  pointer-events: none;
+  opacity: 0;
+}
+.choreo-tile-fall.fall-tile-1 { left: 22%; animation: tileFall1 26s ease-in infinite; }
+.choreo-tile-fall.fall-tile-2 { left: 47%; animation: tileFall2 26s ease-in infinite; }
+.choreo-tile-fall.fall-tile-3 { left: 72%; animation: tileFall3 26s ease-in infinite; }
+.choreo-tile-fall.fall-tile-4 { left: 97%; animation: tileFall4 26s ease-in infinite; }
+
+.fall-puff {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(186, 230, 253, 0.9);
+}
+.fall-puff.fp1 { width: 5px; height: 5px; left: 2px; top: 4px; }
+.fall-puff.fp2 { width: 4px; height: 4px; left: 10px; top: 10px; }
+.fall-puff.fp3 { width: 4.5px; height: 4.5px; left: 6px; top: 18px; }
+.fall-puff.fp4 { width: 3.5px; height: 3.5px; left: 14px; top: 24px; }
+
+@keyframes tileFall1 {
+  0%, 19% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  22% { opacity: 1; transform: translate(4px, 4px) scale(1); }
+  28% { opacity: 0; transform: translate(10px, 46px) scale(0.6); }
+  100% { opacity: 0; }
+}
+@keyframes tileFall2 {
+  0%, 37% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  40% { opacity: 1; transform: translate(4px, 4px) scale(1); }
+  46% { opacity: 0; transform: translate(10px, 46px) scale(0.6); }
+  100% { opacity: 0; }
+}
+@keyframes tileFall3 {
+  0%, 55% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  58% { opacity: 1; transform: translate(4px, 4px) scale(1); }
+  64% { opacity: 0; transform: translate(10px, 46px) scale(0.6); }
+  100% { opacity: 0; }
+}
+@keyframes tileFall4 {
+  0%, 71% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  74% { opacity: 1; transform: translate(4px, 4px) scale(1); }
+  80% { opacity: 0; transform: translate(10px, 46px) scale(0.6); }
+  100% { opacity: 0; }
+}
+
+/* Optional Mini Christmas Tree on right edge */
+.festive-mini-tree {
+  position: absolute;
+  right: -6px;
+  top: 4px;
+  width: 28px;
+  height: 36px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+  z-index: 10;
+}
+
+.tree-ornament {
+  animation: festiveBulbTwinkle 2s ease-in-out infinite;
+}
+.tree-ornament.o2 { animation-delay: 0.6s; }
+.tree-ornament.o3 { animation-delay: 1.2s; }
 
 /* 3. Santa Shoveling Snow on Panel / Login Card */
 .detail-panel,

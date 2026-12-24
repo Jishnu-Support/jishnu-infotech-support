@@ -1131,7 +1131,7 @@ function FestiveTilesChoreography({ active }: { active: boolean }) {
         <div className="choreo-swing-plank" />
       </div>
 
-      {/* Perfect Santa jumping tile-by-tile, cleaning snow, and riding the swing back */}
+      {/* Perfect Santa jumping from the hanging swing onto tiles, slowly cleaning snow so it forms & falls down */}
       <div className="festive-choreo-santa">
         <PerfectSantaSvg withShovel />
         <div className="choreo-clean-shade" />
@@ -1139,14 +1139,44 @@ function FestiveTilesChoreography({ active }: { active: boolean }) {
           <span className="cf1" />
           <span className="cf2" />
           <span className="cf3" />
+          <span className="cf4" />
+          <span className="cf5" />
+          <span className="cf6" />
         </div>
       </div>
 
-      {/* Snow caps sitting on each of the 4 metric tiles that clear as Santa cleans them */}
+      {/* Snow caps sitting on each of the 4 metric tiles + falling snow cascades when Santa cleans each tile */}
       <div className="choreo-tile-snow snow-tile-1" />
       <div className="choreo-tile-snow snow-tile-2" />
       <div className="choreo-tile-snow snow-tile-3" />
       <div className="choreo-tile-snow snow-tile-4" />
+
+      <div className="choreo-tile-fall fall-tile-1" aria-hidden="true">
+        <span className="fall-puff fp1" /><span className="fall-puff fp2" /><span className="fall-puff fp3" /><span className="fall-puff fp4" />
+      </div>
+      <div className="choreo-tile-fall fall-tile-2" aria-hidden="true">
+        <span className="fall-puff fp1" /><span className="fall-puff fp2" /><span className="fall-puff fp3" /><span className="fall-puff fp4" />
+      </div>
+      <div className="choreo-tile-fall fall-tile-3" aria-hidden="true">
+        <span className="fall-puff fp1" /><span className="fall-puff fp2" /><span className="fall-puff fp3" /><span className="fall-puff fp4" />
+      </div>
+      <div className="choreo-tile-fall fall-tile-4" aria-hidden="true">
+        <span className="fall-puff fp1" /><span className="fall-puff fp2" /><span className="fall-puff fp3" /><span className="fall-puff fp4" />
+      </div>
+
+      {/* Subtle twinkling Christmas tree on the right edge */}
+      <svg className="festive-mini-tree" viewBox="0 0 40 52" fill="none" aria-hidden="true">
+        <rect x="17" y="42" width="6" height="8" rx="1" fill="#78350f" />
+        <polygon points="20,6 7,22 33,22" fill="#15803d" />
+        <polygon points="20,14 5,32 35,32" fill="#16a34a" />
+        <polygon points="20,23 3,43 37,43" fill="#15803d" />
+        <polygon points="20,1 21.8,5 26,5.5 22.8,8.2 23.8,12 20,9.8 16.2,12 17.2,8.2 14,5.5 18.2,5" fill="#fbbf24" />
+        <circle cx="16" cy="18" r="1.6" fill="#ef4444" className="tree-ornament o1" />
+        <circle cx="25" cy="26" r="1.6" fill="#38bdf8" className="tree-ornament o2" />
+        <circle cx="14" cy="34" r="1.7" fill="#fbbf24" className="tree-ornament o3" />
+        <circle cx="26" cy="38" r="1.7" fill="#f472b6" className="tree-ornament o1" />
+        <circle cx="20" cy="28" r="1.5" fill="#ffffff" className="tree-ornament o2" />
+      </svg>
     </div>
   );
 }
