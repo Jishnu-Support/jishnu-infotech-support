@@ -2441,8 +2441,8 @@ h1, h2, p { margin-top: 0; }
 /* --- Dark Mode Theme Overrides --- */
 [data-theme="dark"] {
   color: #e2e8f0;
-  background: #0b1120;
-  --ink: #f1f5f9;
+  background: #090e1a;
+  --ink: #f8fafc;
   --muted: #94a3b8;
   --line: #1e293b;
   --navy: #f8fafc;
@@ -2450,8 +2450,23 @@ h1, h2, p { margin-top: 0; }
 
 [data-theme="dark"] body,
 [data-theme="dark"] .app-shell {
-  background: #0b1120;
+  background: #090e1a;
   color: #e2e8f0;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 999px;
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #334155;
 }
 
 [data-theme="dark"] .sidebar,
@@ -2469,9 +2484,19 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] .knowledge-card,
 [data-theme="dark"] .manual-card,
 [data-theme="dark"] .information-card {
-  background: #111827;
-  border-color: #1f2937;
+  background: #0f172a;
+  border-color: #1e293b;
   color: #e2e8f0;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+}
+
+[data-theme="dark"] .sidebar {
+  background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+}
+
+[data-theme="dark"] .topbar {
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
 }
 
 [data-theme="dark"] .brand,
@@ -2487,13 +2512,14 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] .detail-info-item strong,
 [data-theme="dark"] .detail-person strong,
 [data-theme="dark"] .message-meta strong,
-[data-theme="dark"] .ticket-attachment strong {
-  color: #f1f5f9;
+[data-theme="dark"] .ticket-attachment strong,
+[data-theme="dark"] .login-intro h1 {
+  color: #f8fafc;
 }
 
 [data-theme="dark"] .company-logo-sidebar,
 [data-theme="dark"] .company-logo-login {
-  filter: brightness(1.08) contrast(1.05);
+  filter: brightness(1.1) contrast(1.06) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
 
 [data-theme="dark"] .workspace-label,
@@ -2510,7 +2536,10 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] .message-meta time,
 [data-theme="dark"] .ticket-attachment small,
 [data-theme="dark"] .attachment-heading,
-[data-theme="dark"] .conversation-heading {
+[data-theme="dark"] .conversation-heading,
+[data-theme="dark"] .login-intro p,
+[data-theme="dark"] .form-hint,
+[data-theme="dark"] .login-footer {
   color: #94a3b8;
 }
 
@@ -2521,12 +2550,13 @@ h1, h2, p { margin-top: 0; }
   color: #64748b;
 }
 [data-theme="dark"] .nav-item:hover {
-  background: #1e293b;
-  color: #f1f5f9;
+  background: rgba(30, 41, 59, 0.72);
+  color: #f8fafc;
 }
 [data-theme="dark"] .nav-item.active {
-  background: #1e3a8a40;
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.18), rgba(59, 130, 246, 0.06));
   color: #60a5fa;
+  box-shadow: inset 2px 0 0 #3b82f6;
 }
 [data-theme="dark"] .nav-item.active > svg,
 [data-theme="dark"] .nav-item.active .nav-count {
@@ -2536,7 +2566,7 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] .filter-count,
 [data-theme="dark"] .soon-tag {
   background: #1e293b;
-  color: #94a3b8;
+  color: #cbd5e1;
 }
 [data-theme="dark"] .nav-divider,
 [data-theme="dark"] .sidebar-profile,
@@ -2547,11 +2577,11 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] .modal-heading,
 [data-theme="dark"] .modal-footer,
 [data-theme="dark"] .profile-dropdown-header {
-  border-color: #1f2937;
+  border-color: #1e293b;
   background-color: transparent;
 }
 [data-theme="dark"] .nav-divider {
-  background: #1f2937;
+  background: #1e293b;
 }
 
 [data-theme="dark"] .theme-toggle-btn,
@@ -2565,9 +2595,16 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] input,
 [data-theme="dark"] textarea,
 [data-theme="dark"] select {
-  background: #0f172a;
+  background: #0b1120;
   border-color: #334155;
-  color: #e2e8f0;
+  color: #f1f5f9;
+}
+[data-theme="dark"] input:focus,
+[data-theme="dark"] textarea:focus,
+[data-theme="dark"] select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+  outline: none;
 }
 [data-theme="dark"] .theme-toggle-btn:hover,
 [data-theme="dark"] .button-quiet:hover,
@@ -2590,35 +2627,41 @@ h1, h2, p { margin-top: 0; }
 [data-theme="dark"] .reply-wrap,
 [data-theme="dark"] .detail-sla,
 [data-theme="dark"] .internal-consultant-handoff-card {
-  background: #111827;
-  border-color: #1f2937;
+  background: #111c30;
+  border-color: #1e293b;
   color: #e2e8f0;
 }
 [data-theme="dark"] .metric-card:hover,
 [data-theme="dark"] .ticket-row:hover,
 [data-theme="dark"] .ticket-attachment:hover {
-  background: #1e293b;
+  background: #17253e;
   border-color: #334155;
 }
 [data-theme="dark"] .metric-card.active {
-  background: #1e3a8a33;
+  background: rgba(37, 99, 235, 0.16);
   border-color: #3b82f6;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
 }
 [data-theme="dark"] .metric-card.active strong {
   color: #60a5fa;
 }
 [data-theme="dark"] .ticket-row {
-  border-bottom-color: #1f2937;
+  border-bottom-color: #172033;
 }
 [data-theme="dark"] .ticket-row.selected {
-  background: #1e293b;
+  background: #17253e;
   border-left-color: #3b82f6;
-  box-shadow: inset 0 0 0 1px #334155;
+  box-shadow: inset 0 0 0 1px #273752;
 }
 
+[data-theme="dark"] .status-pill.status-open { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+[data-theme="dark"] .status-pill.status-in_progress { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; }
+[data-theme="dark"] .status-pill.status-waiting { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+[data-theme="dark"] .status-pill.status-resolved { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+
 [data-theme="dark"] .message {
-  background: #0f172a;
-  border-color: #1f2937;
+  background: #0b1120;
+  border-color: #1e293b;
 }
 [data-theme="dark"] .message-agent {
   background: #111c33;
@@ -2634,29 +2677,29 @@ h1, h2, p { margin-top: 0; }
   color: #cbd5e1;
 }
 [data-theme="dark"] .ticket-solution {
-  background: #052e1644;
+  background: rgba(5, 46, 22, 0.35);
   border-color: #166534;
 }
 [data-theme="dark"] .internal-ticket-detail-banner,
 [data-theme="dark"] .internal-composer-banner {
-  background: #2e106555;
+  background: rgba(76, 29, 149, 0.25);
   border-color: #5b21b6;
   color: #ddd6fe;
 }
 [data-theme="dark"] .detail-sla-overdue {
-  background: #450a0a66;
+  background: rgba(127, 29, 29, 0.28);
   border-color: #991b1b;
   color: #fca5a5;
 }
 
 [data-theme="dark"] .attachment-icon,
 [data-theme="dark"] .attachment-view-label {
-  background: #1e3a8a44;
+  background: rgba(30, 58, 138, 0.35);
   border-color: #1d4ed8;
   color: #60a5fa;
 }
 [data-theme="dark"] .attachment-download-btn {
-  background: #064e3b66;
+  background: rgba(6, 78, 59, 0.4);
   border-color: #065f46;
   color: #34d399;
 }
@@ -2671,24 +2714,45 @@ h1, h2, p { margin-top: 0; }
   color: #e2e8f0;
 }
 
-[data-theme="dark"] .login-shell,
-[data-theme="dark"] .login-card {
-  background: #0b1120;
+[data-theme="dark"] .login-screen,
+[data-theme="dark"] .login-shell {
+  background: radial-gradient(circle at 20% 20%, #172554 0%, #090e1a 55%, #050811 100%);
   color: #e2e8f0;
 }
 [data-theme="dark"] .login-card {
-  background: #111827;
-  border-color: #1f2937;
+  background: rgba(15, 23, 42, 0.92);
+  border-color: #1e293b;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+}
+[data-theme="dark"] .portal-tabs,
+[data-theme="dark"] .auth-mode-tabs {
+  background: #0b1120;
+  border-color: #1e293b;
+}
+[data-theme="dark"] .portal-tabs button,
+[data-theme="dark"] .auth-mode-tabs button {
+  color: #94a3b8;
+}
+[data-theme="dark"] .portal-tabs button.selected,
+[data-theme="dark"] .auth-mode-tabs button.selected {
+  background: #1e293b;
+  color: #f8fafc;
+}
+[data-theme="dark"] .login-help {
+  background: #111c30;
+  border-color: #1e293b;
+  color: #cbd5e1;
 }
 
 [data-theme="dark"] table,
 [data-theme="dark"] th,
 [data-theme="dark"] td {
-  border-color: #1f2937;
+  border-color: #1e293b;
   color: #e2e8f0;
 }
 [data-theme="dark"] th {
-  background: #0f172a;
+  background: #0b1120;
   color: #94a3b8;
 }
 
@@ -2707,7 +2771,7 @@ h1, h2, p { margin-top: 0; }
   height: 22px;
   pointer-events: none;
   transform: rotate(-16deg);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.22));
   animation: festiveHatBob 4s ease-in-out infinite;
   z-index: 2;
 }
@@ -2739,21 +2803,78 @@ h1, h2, p { margin-top: 0; }
 
 [data-theme="dark"] .festive-snowflake {
   background: radial-gradient(circle, #ffffff 30%, #e0f2fe 100%);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
 }
 
 @keyframes festiveSnowFall {
-  0% {
-    transform: translate3d(0, -10px, 0) scale(0.9);
-  }
-  50% {
-    transform: translate3d(var(--snow-drift, 18px), 50vh, 0) scale(1.05);
-  }
-  100% {
-    transform: translate3d(calc(var(--snow-drift, 18px) * -0.5), 104vh, 0) scale(0.9);
-  }
+  0% { transform: translate3d(0, -10px, 0) scale(0.9); }
+  50% { transform: translate3d(var(--snow-drift, 18px), 50vh, 0) scale(1.05); }
+  100% { transform: translate3d(calc(var(--snow-drift, 18px) * -0.5), 104vh, 0) scale(0.9); }
 }
 
+/* 1. Santa & Reindeer Sleigh Flyby */
+.festive-sleigh-track {
+  position: fixed;
+  top: 78px;
+  left: 0;
+  right: 0;
+  height: 64px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9997;
+}
+
+.festive-sleigh-runner {
+  position: absolute;
+  top: 4px;
+  left: -280px;
+  display: flex;
+  align-items: center;
+  animation: festiveSleighFly 26s cubic-bezier(0.35, 0.1, 0.65, 0.9) infinite;
+  will-change: transform;
+}
+
+.festive-sleigh-svg {
+  width: 210px;
+  height: 54px;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+}
+
+.festive-stardust-trail {
+  position: relative;
+  width: 55px;
+  height: 28px;
+  margin-right: -14px;
+}
+
+.stardust-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 8px #facc15;
+  animation: stardustSparkle 0.9s ease-in-out infinite alternate;
+}
+.stardust-dot.d1 { width: 5px; height: 5px; right: 2px; top: 10px; }
+.stardust-dot.d2 { width: 4px; height: 4px; right: 12px; top: 16px; animation-delay: 0.2s; }
+.stardust-dot.d3 { width: 3.5px; height: 3.5px; right: 22px; top: 8px; animation-delay: 0.4s; }
+.stardust-dot.d4 { width: 3px; height: 3px; right: 32px; top: 18px; animation-delay: 0.15s; }
+.stardust-dot.d5 { width: 2.5px; height: 2.5px; right: 42px; top: 12px; animation-delay: 0.35s; }
+.stardust-dot.d6 { width: 2px; height: 2px; right: 50px; top: 16px; animation-delay: 0.55s; }
+
+@keyframes stardustSparkle {
+  from { opacity: 0.25; transform: scale(0.75); }
+  to { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes festiveSleighFly {
+  0% { transform: translate3d(-280px, 12px, 0) rotate(-2deg); opacity: 0; }
+  4% { opacity: 1; }
+  22% { transform: translate3d(45vw, -8px, 0) rotate(1deg); opacity: 1; }
+  42% { transform: translate3d(calc(100vw + 280px), 10px, 0) rotate(-1deg); opacity: 0.95; }
+  43%, 100% { transform: translate3d(calc(100vw + 300px), 10px, 0); opacity: 0; }
+}
+
+/* 2. Santa on a Rope Swing + Fairy Lights */
 .festive-lights-bar {
   position: absolute;
   left: 0;
@@ -2779,8 +2900,191 @@ h1, h2, p { margin-top: 0; }
 }
 
 @keyframes festiveBulbTwinkle {
-  0%, 100% { opacity: 0.92; transform: scale(1); }
+  0%, 100% { opacity: 0.95; transform: scale(1); }
   50% { opacity: 0.35; transform: scale(0.82); }
+}
+
+.festive-swing-wrap {
+  position: absolute;
+  top: 0;
+  left: 190px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.festive-swing-rig {
+  transform-origin: top center;
+  animation: festiveSwingSway 4.2s ease-in-out infinite;
+}
+
+.festive-swing-santa {
+  width: 38px;
+  height: 40px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25));
+}
+
+@keyframes festiveSwingSway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+/* 3. Santa Shoveling Snow on Panel / Login Card */
+.detail-panel,
+.login-card {
+  position: relative;
+}
+
+.festive-shoveler-wrap {
+  position: absolute;
+  top: -36px;
+  right: 46px;
+  width: 56px;
+  height: 42px;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.festive-shoveler-mound {
+  position: absolute;
+  bottom: 0;
+  right: 2px;
+  width: 32px;
+  height: 9px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
+  box-shadow: 0 1px 4px rgba(56, 189, 248, 0.35);
+}
+
+.festive-shoveler-svg {
+  position: relative;
+  width: 44px;
+  height: 40px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.22));
+}
+
+.festive-shovel-arm {
+  transform-origin: 22px 22px;
+  animation: festiveShovelDig 1.8s ease-in-out infinite;
+}
+
+@keyframes festiveShovelDig {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(14deg) translateX(2px); }
+  70% { transform: rotate(-16deg) translateY(-2px); }
+}
+
+.festive-shoveled-flakes {
+  position: absolute;
+  right: -6px;
+  bottom: 4px;
+  width: 18px;
+  height: 24px;
+}
+
+.shoveled-flake {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  box-shadow: 0 0 4px #7dd3fc;
+  animation: festiveShoveledCascade 1.8s ease-in infinite;
+}
+.shoveled-flake.f1 { left: 2px; animation-delay: 0.9s; }
+.shoveled-flake.f2 { left: 8px; animation-delay: 1.05s; }
+.shoveled-flake.f3 { left: 5px; animation-delay: 1.2s; }
+
+@keyframes festiveShoveledCascade {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.7); }
+  25% { opacity: 1; transform: translate(6px, -6px) scale(1); }
+  100% { opacity: 0; transform: translate(12px, 28px) scale(0.6); }
+}
+
+/* 4. Red Holiday Pickup Truck Snowplow */
+.festive-plow-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 54px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9997;
+}
+
+.festive-bottom-snowbank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  background: linear-gradient(180deg, rgba(224, 242, 254, 0.85) 0%, rgba(186, 230, 253, 0.95) 100%);
+  box-shadow: 0 -2px 8px rgba(125, 211, 252, 0.35);
+}
+
+[data-theme="dark"] .festive-bottom-snowbank {
+  background: linear-gradient(180deg, rgba(241, 245, 249, 0.72) 0%, rgba(203, 213, 225, 0.88) 100%);
+  box-shadow: 0 -2px 10px rgba(255, 255, 255, 0.2);
+}
+
+.festive-truck-runner {
+  position: absolute;
+  bottom: 2px;
+  left: -160px;
+  display: flex;
+  align-items: flex-end;
+  animation: festiveTruckDrive 22s linear infinite;
+  will-change: transform;
+}
+
+.festive-truck-svg {
+  width: 110px;
+  height: 50px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32));
+}
+
+.festive-headlight-beam {
+  position: absolute;
+  left: 88px;
+  bottom: 6px;
+  width: 58px;
+  height: 22px;
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.45) 0%, rgba(254, 240, 138, 0) 100%);
+  clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .festive-headlight-beam {
+  background: linear-gradient(90deg, rgba(254, 240, 138, 0.65) 0%, rgba(254, 240, 138, 0) 100%);
+}
+
+.festive-truck-exhaust {
+  position: relative;
+  width: 24px;
+  height: 16px;
+  margin-right: -8px;
+  margin-bottom: 6px;
+}
+
+.exhaust-puff {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(226, 232, 240, 0.65);
+  animation: festiveExhaustPuff 1.2s ease-out infinite;
+}
+.exhaust-puff.p1 { width: 5px; height: 5px; right: 0; bottom: 0; }
+.exhaust-puff.p2 { width: 7px; height: 7px; right: 7px; bottom: 2px; animation-delay: 0.3s; }
+.exhaust-puff.p3 { width: 9px; height: 9px; right: 14px; bottom: 5px; animation-delay: 0.6s; }
+
+@keyframes festiveExhaustPuff {
+  0% { opacity: 0.75; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(-14px, -8px) scale(1.4); }
+}
+
+@keyframes festiveTruckDrive {
+  0% { transform: translate3d(-160px, 0, 0); }
+  45% { transform: translate3d(calc(100vw + 160px), 0, 0); }
+  46%, 100% { transform: translate3d(calc(100vw + 180px), 0, 0); }
 }
 
 .festive-toggle-btn.is-active {
@@ -2796,7 +3100,7 @@ h1, h2, p { margin-top: 0; }
 
 [data-theme="dark"] .festive-toggle-btn.is-active {
   border-color: #166534;
-  background: #052e1688;
+  background: rgba(5, 46, 22, 0.55);
   color: #4ade80;
 }
 
@@ -2833,7 +3137,7 @@ h1, h2, p { margin-top: 0; }
 
 [data-theme="dark"] .festive-season-badge {
   border-color: #7f1d1d;
-  background: linear-gradient(90deg, #450a0a99, #052e1699);
+  background: linear-gradient(90deg, rgba(69, 10, 10, 0.65), rgba(5, 46, 22, 0.65));
   color: #fca5a5;
 }
 
@@ -2859,7 +3163,11 @@ h1, h2, p { margin-top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .festive-snow-layer,
-  .festive-lights-bar {
+  .festive-lights-bar,
+  .festive-sleigh-track,
+  .festive-plow-layer,
+  .festive-swing-wrap,
+  .festive-shoveler-wrap {
     display: none;
   }
   .festive-santa-hat,

@@ -1001,26 +1001,191 @@ const SNOWFLAKE_PARTICLES = Array.from({ length: 28 }, (_, i) => ({
   opacity: 0.35 + (i % 4) * 0.14,
 }));
 
+function FestiveSleighFlyby() {
+  return (
+    <div className="festive-sleigh-track" aria-hidden="true">
+      <div className="festive-sleigh-runner">
+        <div className="festive-stardust-trail">
+          <span className="stardust-dot d1" />
+          <span className="stardust-dot d2" />
+          <span className="stardust-dot d3" />
+          <span className="stardust-dot d4" />
+          <span className="stardust-dot d5" />
+          <span className="stardust-dot d6" />
+        </div>
+        <svg className="festive-sleigh-svg" viewBox="0 0 220 56" fill="none">
+          {/* Reindeer harness lines */}
+          <path d="M62 32 L118 26 M62 35 L154 27 M62 38 L190 28" stroke="#fbbf24" strokeWidth="1" strokeOpacity="0.65" />
+          {/* Reindeer 3 (lead) */}
+          <g transform="translate(178, 12)">
+            <ellipse cx="14" cy="18" rx="9" ry="5" fill="#92400e" />
+            <circle cx="23" cy="12" r="4" fill="#92400e" />
+            <circle cx="27" cy="12" r="1.7" fill="#ef4444" />
+            <path d="M22 8 L20 2 M22 5 L25 3 M24 8 L27 2" stroke="#fcd34d" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M8 22 L4 30 M12 22 L10 31 M18 22 L22 30" stroke="#78350f" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          {/* Reindeer 2 */}
+          <g transform="translate(142, 14)">
+            <ellipse cx="14" cy="18" rx="9" ry="5" fill="#a16207" />
+            <circle cx="23" cy="12" r="4" fill="#a16207" />
+            <path d="M22 8 L20 2 M24 8 L27 2" stroke="#fcd34d" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M8 22 L5 31 M13 22 L12 31 M18 22 L23 29" stroke="#78350f" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          {/* Reindeer 1 */}
+          <g transform="translate(106, 15)">
+            <ellipse cx="14" cy="18" rx="9" ry="5" fill="#92400e" />
+            <circle cx="23" cy="12" r="4" fill="#92400e" />
+            <path d="M22 8 L20 2 M24 8 L27 2" stroke="#fcd34d" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M8 22 L4 30 M13 22 L11 31 M18 22 L22 30" stroke="#78350f" strokeWidth="1.6" strokeLinecap="round" />
+          </g>
+          {/* Sleigh & Santa */}
+          <g transform="translate(8, 12)">
+            {/* Runners */}
+            <path d="M4 34 Q18 39 48 34 Q55 32 57 27" stroke="#fbbf24" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M16 34 L16 28 M40 34 L40 28" stroke="#fbbf24" strokeWidth="2" />
+            {/* Sleigh Body */}
+            <path d="M8 18 C8 29, 18 31, 46 29 C50 28, 52 22, 48 18 L34 20 C24 21, 18 14, 12 12 Z" fill="#dc2626" />
+            <path d="M10 13 C18 15, 24 21, 34 20 L48 18" stroke="#fbbf24" strokeWidth="1.6" />
+            {/* Gift sack */}
+            <circle cx="19" cy="15" r="6" fill="#16a34a" />
+            <rect x="16" y="10" width="5" height="5" rx="1" fill="#f59e0b" />
+            {/* Santa */}
+            <circle cx="32" cy="15" r="5.5" fill="#dc2626" />
+            <circle cx="32" cy="8" r="4" fill="#fde68a" />
+            <path d="M29 10 C29 13, 35 13, 35 10 Z" fill="#ffffff" />
+            <path d="M28 7 C29 2, 34 1, 37 5 Z" fill="#dc2626" />
+            <circle cx="37.5" cy="5" r="1.4" fill="#ffffff" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function FestiveSantaSwing() {
+  return (
+    <div className="festive-swing-wrap" aria-hidden="true">
+      <div className="festive-swing-rig">
+        <div className="festive-swing-ropes" />
+        <svg className="festive-swing-santa" viewBox="0 0 44 46" fill="none">
+          {/* Ropes attaching to plank */}
+          <line x1="9" y1="0" x2="9" y2="38" stroke="#d97706" strokeWidth="1.5" />
+          <line x1="35" y1="0" x2="35" y2="38" stroke="#d97706" strokeWidth="1.5" />
+          {/* Wooden swing plank */}
+          <rect x="4" y="37" width="36" height="4.5" rx="2" fill="#92400e" />
+          {/* Santa sitting */}
+          <rect x="15" y="21" width="14" height="16" rx="5" fill="#dc2626" />
+          <rect x="15" y="29" width="14" height="2.5" fill="#1e293b" />
+          <rect x="20" y="28.5" width="4" height="3.5" rx="0.6" fill="#fbbf24" />
+          {/* Boots */}
+          <ellipse cx="18" cy="39" rx="3" ry="2" fill="#111827" />
+          <ellipse cx="26" cy="39" rx="3" ry="2" fill="#111827" />
+          {/* Head & Beard */}
+          <circle cx="22" cy="14" r="5.5" fill="#fde68a" />
+          <path d="M16.5 15 C17 22, 27 22, 27.5 15 Z" fill="#ffffff" />
+          {/* Hat */}
+          <path d="M16 12 C18 4, 26 3, 30 9 Z" fill="#dc2626" />
+          <rect x="15.5" y="10.5" width="13" height="2.6" rx="1.3" fill="#ffffff" />
+          <circle cx="30.5" cy="9.5" r="2" fill="#ffffff" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function FestiveSantaShoveler() {
+  return (
+    <div className="festive-shoveler-wrap" aria-hidden="true">
+      <div className="festive-shoveler-mound" />
+      <svg className="festive-shoveler-svg" viewBox="0 0 46 42" fill="none">
+        {/* Santa body */}
+        <rect x="13" y="17" width="13" height="16" rx="5" fill="#dc2626" />
+        <rect x="13" y="25" width="13" height="2.4" fill="#1e293b" />
+        <ellipse cx="16" cy="35" rx="3" ry="2" fill="#111827" />
+        <ellipse cx="23" cy="35" rx="3" ry="2" fill="#111827" />
+        <circle cx="19.5" cy="11" r="5" fill="#fde68a" />
+        <path d="M14.5 12 C15 18, 24 18, 24.5 12 Z" fill="#ffffff" />
+        <path d="M14 9 C16 2, 23 2, 27 7 Z" fill="#dc2626" />
+        <circle cx="27.5" cy="7.5" r="1.8" fill="#ffffff" />
+        {/* Shovel */}
+        <g className="festive-shovel-arm">
+          <line x1="22" y1="22" x2="36" y2="33" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" />
+          <path d="M34 31 L42 35 L39 39 L32 35 Z" fill="#64748b" />
+        </g>
+      </svg>
+      <div className="festive-shoveled-flakes">
+        <span className="shoveled-flake f1" />
+        <span className="shoveled-flake f2" />
+        <span className="shoveled-flake f3" />
+      </div>
+    </div>
+  );
+}
+
+function FestiveSnowplowTruck() {
+  return (
+    <div className="festive-plow-layer" aria-hidden="true">
+      <div className="festive-bottom-snowbank" />
+      <div className="festive-truck-runner">
+        <div className="festive-truck-exhaust">
+          <span className="exhaust-puff p1" />
+          <span className="exhaust-puff p2" />
+          <span className="exhaust-puff p3" />
+        </div>
+        <div className="festive-headlight-beam" />
+        <svg className="festive-truck-svg" viewBox="0 0 118 54" fill="none">
+          {/* Christmas Tree in truck bed */}
+          <polygon points="22,6 11,22 33,22" fill="#15803d" />
+          <polygon points="22,12 13,26 31,26" fill="#16a34a" />
+          <circle cx="22" cy="5.5" r="2" fill="#fbbf24" />
+          <circle cx="19" cy="17" r="1.2" fill="#ef4444" />
+          <circle cx="25" cy="20" r="1.2" fill="#38bdf8" />
+          <circle cx="21" cy="23" r="1.2" fill="#fbbf24" />
+          {/* Truck Bed & Cab */}
+          <rect x="6" y="25" width="38" height="14" rx="2.5" fill="#b91c1c" />
+          <path d="M44 16 L66 16 L74 26 L88 27 C91 27, 92 29, 92 32 L92 39 L44 39 Z" fill="#dc2626" />
+          {/* Cab window */}
+          <path d="M48 19 L64 19 L70 26 L48 26 Z" fill="#bae6fd" />
+          {/* Headlight */}
+          <rect x="89" y="30" width="3.5" height="4" rx="1" fill="#fef08a" />
+          {/* Snowplow Blade */}
+          <path d="M92 35 L106 31 C109 35, 108 42, 104 44 L92 43 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="1" />
+          <path d="M106 39 Q112 37 115 43 L103 44 Z" fill="#e0f2fe" opacity="0.9" />
+          {/* Wheels */}
+          <circle cx="24" cy="41" r="7" fill="#1e293b" />
+          <circle cx="24" cy="41" r="3.2" fill="#cbd5e1" />
+          <circle cx="76" cy="41" r="7" fill="#1e293b" />
+          <circle cx="76" cy="41" r="3.2" fill="#cbd5e1" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function FestiveSnowOverlay({ active }: { active: boolean }) {
   if (!active) return null;
   return (
-    <div className="festive-snow-layer" aria-hidden="true">
-      {SNOWFLAKE_PARTICLES.map((flake) => (
-        <span
-          key={flake.id}
-          className="festive-snowflake"
-          style={{
-            left: `${flake.left}%`,
-            width: `${flake.size}px`,
-            height: `${flake.size}px`,
-            animationDuration: `${flake.duration}s`,
-            animationDelay: `${flake.delay}s`,
-            opacity: flake.opacity,
-            ["--snow-drift" as string]: `${flake.drift}px`,
-          }}
-        />
-      ))}
-    </div>
+    <>
+      <div className="festive-snow-layer" aria-hidden="true">
+        {SNOWFLAKE_PARTICLES.map((flake) => (
+          <span
+            key={flake.id}
+            className="festive-snowflake"
+            style={{
+              left: `${flake.left}%`,
+              width: `${flake.size}px`,
+              height: `${flake.size}px`,
+              animationDuration: `${flake.duration}s`,
+              animationDelay: `${flake.delay}s`,
+              opacity: flake.opacity,
+              ["--snow-drift" as string]: `${flake.drift}px`,
+            }}
+          />
+        ))}
+      </div>
+      <FestiveSleighFlyby />
+      <FestiveSnowplowTruck />
+    </>
   );
 }
 
@@ -2286,6 +2451,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <FestiveLightsBar active={festiveMode} />
+          {festiveMode && <FestiveSantaSwing />}
           <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{activeView === "inbox" || activeView === "assigned" || activeView === "my-tickets" || activeView === "internal-tickets" ? heading : activeView === "knowledge" ? "Knowledge Base" : activeView === "information" ? "Information Center" : activeView === "user-manual" ? "User Manual" : activeView === "download-reports" ? "Download Reports" : activeView === "download-company-report" ? "Download Company Report" : activeView === "manual-ticket" ? "Raise Ticket Manually" : activeView[0].toUpperCase() + activeView.slice(1)}</strong></div>
           {user.role === "customer" && user.companyName && <div className="topbar-company-name" title={user.companyName}>{user.companyName}</div>}
           <div className="topbar-actions">
@@ -2660,6 +2826,7 @@ function App() {
 
             {selectedTicket ? (
               <section className="detail-panel">
+                {festiveMode && <FestiveSantaShoveler />}
                 <div className="detail-heading">
                   <button
                     type="button"
@@ -6101,6 +6268,7 @@ function LoginScreen({ error, notice, portal, mode, festive = false, onToggleFes
       </button>
     )}
     <div className="login-card">
+      {festive && <FestiveSantaShoveler />}
       {festive && (
         <div className="festive-season-badge" aria-label="Season's Greetings">
           ❄️ Season&apos;s Greetings · Happy Holidays 🎄
