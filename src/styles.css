@@ -2691,3 +2691,180 @@ h1, h2, p { margin-top: 0; }
   background: #0f172a;
   color: #94a3b8;
 }
+
+/* --- Christmas / Festive Theme Animations --- */
+.company-logo-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.festive-santa-hat {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  width: 24px;
+  height: 22px;
+  pointer-events: none;
+  transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+  animation: festiveHatBob 4s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes festiveHatBob {
+  0%, 100% { transform: rotate(-16deg) translateY(0); }
+  50% { transform: rotate(-12deg) translateY(-1.5px); }
+}
+
+.festive-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9998;
+}
+
+.festive-snowflake {
+  position: absolute;
+  top: -16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #bae6fd 20%, #7dd3fc 100%);
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
+  animation-name: festiveSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+[data-theme="dark"] .festive-snowflake {
+  background: radial-gradient(circle, #ffffff 30%, #e0f2fe 100%);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+}
+
+@keyframes festiveSnowFall {
+  0% {
+    transform: translate3d(0, -10px, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 50vh, 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(calc(var(--snow-drift, 18px) * -0.5), 104vh, 0) scale(0.9);
+  }
+}
+
+.festive-lights-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 18px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.festive-bulb {
+  width: 6px;
+  height: 8px;
+  border-radius: 50% 50% 60% 60%;
+  background: var(--bulb-color, #ef4444);
+  box-shadow: 0 2px 7px var(--bulb-color, #ef4444);
+  opacity: 0.85;
+  animation: festiveBulbTwinkle 2.2s ease-in-out infinite;
+}
+
+@keyframes festiveBulbTwinkle {
+  0%, 100% { opacity: 0.92; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+
+.festive-toggle-btn.is-active {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.festive-toggle-btn.is-active:hover {
+  background: #dcfce7;
+  color: #166534;
+}
+
+[data-theme="dark"] .festive-toggle-btn.is-active {
+  border-color: #166534;
+  background: #052e1688;
+  color: #4ade80;
+}
+
+.festive-spin-icon {
+  animation: festiveSpinSlow 10s linear infinite;
+}
+
+@keyframes festiveSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.festive-login-toggle {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 20;
+}
+
+.festive-season-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #fecaca;
+  background: linear-gradient(90deg, #fef2f2, #f0fdf4);
+  color: #b91c1c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+[data-theme="dark"] .festive-season-badge {
+  border-color: #7f1d1d;
+  background: linear-gradient(90deg, #450a0a99, #052e1699);
+  color: #fca5a5;
+}
+
+.festive-resolve-burst {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #dc2626, #16a34a);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  animation: festiveBurstPop 1.4s ease forwards;
+}
+
+@keyframes festiveBurstPop {
+  0% { opacity: 0; transform: scale(0.7) translateY(4px); }
+  20% { opacity: 1; transform: scale(1.06) translateY(0); }
+  80% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.95) translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow-layer,
+  .festive-lights-bar {
+    display: none;
+  }
+  .festive-santa-hat,
+  .festive-spin-icon,
+  .festive-resolve-burst {
+    animation: none;
+  }
+}

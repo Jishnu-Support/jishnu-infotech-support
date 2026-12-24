@@ -18,7 +18,7 @@ import {
   Activity, ArrowDown, ArrowDownUp, ArrowLeft, ArrowRight, ArrowRightLeft, ArrowUp, BarChart3, Bell, BellRing, BellOff, Check,
   CheckCheck, CheckCircle2, CircleHelp, Clock3, Inbox, LogOut, MessageCircle, Building2, ClipboardPlus,
   Download, Paperclip, Plus, RefreshCw, Search, Send, Settings2, ShieldCheck, Sparkles, UserRound, Users, X, BookOpen, Megaphone, Pencil, ExternalLink, Youtube,
-  FileText, FileSpreadsheet, FileArchive, Copy, ZoomIn, ZoomOut, RotateCcw, File as FileIcon, FileDown, Calendar, Layers, Lock, Trash2, Sun, Moon,
+  FileText, FileSpreadsheet, FileArchive, Copy, ZoomIn, ZoomOut, RotateCcw, File as FileIcon, FileDown, Calendar, Layers, Lock, Trash2, Sun, Moon, Snowflake,
 } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 
@@ -984,8 +984,83 @@ function consultantSupportsCategory(agent: Customer, category: string) {
     || agent.specialty === category.toLowerCase();
 }
 
-function CompanyLogo({ className }: { className: string }) {
-  return <img className={className} src="/jishnu-infotech-logo.webp" alt="Jishnu Infotech" />;
+function isHolidaySeasonNow() {
+  const now = new Date();
+  const month = now.getMonth(); // 0 = Jan, 11 = Dec
+  const day = now.getDate();
+  return (month === 11 && day >= 15) || (month === 0 && day <= 5);
+}
+
+const SNOWFLAKE_PARTICLES = Array.from({ length: 28 }, (_, i) => ({
+  id: i,
+  left: ((i * 37 + 11) % 98) + 1,
+  size: 4 + (i % 4) * 2,
+  duration: 9 + (i % 6) * 2.2,
+  delay: -((i * 1.7) % 14),
+  drift: (i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 8),
+  opacity: 0.35 + (i % 4) * 0.14,
+}));
+
+function FestiveSnowOverlay({ active }: { active: boolean }) {
+  if (!active) return null;
+  return (
+    <div className="festive-snow-layer" aria-hidden="true">
+      {SNOWFLAKE_PARTICLES.map((flake) => (
+        <span
+          key={flake.id}
+          className="festive-snowflake"
+          style={{
+            left: `${flake.left}%`,
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
+            animationDuration: `${flake.duration}s`,
+            animationDelay: `${flake.delay}s`,
+            opacity: flake.opacity,
+            ["--snow-drift" as string]: `${flake.drift}px`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+const FAIRY_LIGHT_BULBS = Array.from({ length: 20 }, (_, i) => ({
+  id: i,
+  color: ["#ef4444", "#22c55e", "#f59e0b", "#38bdf8"][i % 4],
+  delay: (i % 4) * 0.55,
+}));
+
+function FestiveLightsBar({ active }: { active: boolean }) {
+  if (!active) return null;
+  return (
+    <div className="festive-lights-bar" aria-hidden="true">
+      {FAIRY_LIGHT_BULBS.map((bulb) => (
+        <span
+          key={bulb.id}
+          className="festive-bulb"
+          style={{
+            ["--bulb-color" as string]: bulb.color,
+            animationDelay: `${bulb.delay}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function CompanyLogo({ className, festive = false }: { className: string; festive?: boolean }) {
+  return (
+    <span className="company-logo-wrap">
+      {festive && (
+        <svg className="festive-santa-hat" viewBox="0 0 36 32" aria-hidden="true">
+          <path d="M5 24 C8 10, 20 3, 30 9 C26 14, 24 19, 25 24 Z" fill="#dc2626" />
+          <path d="M3 24 C10 21, 20 21, 27 24 C27 27, 24 28, 15 28 C6 28, 3 27, 3 24 Z" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1" />
+          <circle cx="31" cy="10" r="3.6" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1" />
+        </svg>
+      )}
+      <img className={className} src="/jishnu-infotech-logo.webp" alt="Jishnu Infotech" />
+    </span>
+  );
 }
 
 function StatusPill({ status, resolvedByInternal }: { status: Status; resolvedByInternal?: boolean }) {
@@ -1154,6 +1229,21 @@ function App() {
     try { localStorage.setItem("jit_support_theme", theme); } catch {}
   }, [theme]);
   const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  const [festiveMode, setFestiveMode] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem("jit_support_festive");
+      if (saved === "true" || saved === "false") return saved === "true";
+      return isHolidaySeasonNow();
+    } catch {
+      return isHolidaySeasonNow();
+    }
+  });
+  useEffect(() => {
+    document.documentElement.setAttribute("data-festive", String(festiveMode));
+    try { localStorage.setItem("jit_support_festive", String(festiveMode)); } catch {}
+  }, [festiveMode]);
+  const toggleFestiveMode = () => setFestiveMode((prev) => !prev);
+  const [resolvedCelebration, setResolvedCelebration] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -1750,6 +1840,10 @@ function App() {
     setActionError("");
     try {
       await api(`/tickets/${selectedId}`, { method: "PATCH", body: JSON.stringify(values) });
+      if (values.status === "resolved" && festiveMode) {
+        setResolvedCelebration(true);
+        window.setTimeout(() => setResolvedCelebration(false), 1400);
+      }
       await refreshTickets();
       await refreshNotifications();
     } catch (error) {
@@ -1958,6 +2052,8 @@ function App() {
     notice={loginNotice}
     portal={loginPortal}
     mode={portalMode}
+    festive={festiveMode}
+    onToggleFestive={toggleFestiveMode}
     onModeChange={setPortalMode}
     onPortalChange={(portal) => { setLoginPortal(portal); setPortalMode("login"); setLoginError(""); setLoginNotice(""); }}
     onSubmit={signIn}
@@ -2097,10 +2193,11 @@ function App() {
   }
 
   return (
-    <div className={`app-shell ${selectedTicket ? "ticket-detail-open" : ""}`}>
+    <div className={`app-shell ${selectedTicket ? "ticket-detail-open" : ""} ${festiveMode ? "festive-active" : ""}`}>
+      <FestiveSnowOverlay active={festiveMode} />
       <aside className="sidebar">
         <div className="brand">
-          <CompanyLogo className="company-logo-sidebar" />
+          <CompanyLogo className="company-logo-sidebar" festive={festiveMode} />
         </div>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="primary-nav" aria-label="Main navigation">
@@ -2188,6 +2285,7 @@ function App() {
 
       <main className="main-area">
         <header className="topbar">
+          <FestiveLightsBar active={festiveMode} />
           <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{activeView === "inbox" || activeView === "assigned" || activeView === "my-tickets" || activeView === "internal-tickets" ? heading : activeView === "knowledge" ? "Knowledge Base" : activeView === "information" ? "Information Center" : activeView === "user-manual" ? "User Manual" : activeView === "download-reports" ? "Download Reports" : activeView === "download-company-report" ? "Download Company Report" : activeView === "manual-ticket" ? "Raise Ticket Manually" : activeView[0].toUpperCase() + activeView.slice(1)}</strong></div>
           {user.role === "customer" && user.companyName && <div className="topbar-company-name" title={user.companyName}>{user.companyName}</div>}
           <div className="topbar-actions">
@@ -2270,6 +2368,16 @@ function App() {
             )}
             <button
               type="button"
+              className={`theme-toggle-btn festive-toggle-btn ${festiveMode ? "is-active" : ""}`}
+              onClick={toggleFestiveMode}
+              aria-label={festiveMode ? "Disable Christmas Animations" : "Enable Christmas Animations"}
+              title={festiveMode ? "Christmas Mode On (Click to turn off)" : "Christmas Mode Off (Click to turn on)"}
+            >
+              <Snowflake size={14} className={festiveMode ? "festive-spin-icon" : ""} />
+              <span>{festiveMode ? "Festive" : "Snow"}</span>
+            </button>
+            <button
+              type="button"
               className="theme-toggle-btn"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
@@ -2278,7 +2386,7 @@ function App() {
               {theme === "dark" ? <Sun size={15} /> : <Moon size={15} />}
               <span>{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
-            <div className="topbar-profile-container" ref={profileMenuRef}>
+<div className="topbar-profile-container" ref={profileMenuRef}>
               <button
                 type="button"
                 className="topbar-avatar-btn"
@@ -2594,8 +2702,13 @@ function App() {
                     <span><strong>Internal Ticket</strong> · Strictly visible and accessible only within the Consultant portal.</span>
                   </div>
                 )}
-                <div className="detail-statusbar">
+                <div className={`detail-statusbar ${resolvedCelebration ? "festive-celebrating" : ""}`}>
                   <StatusPill status={selectedTicket.status} resolvedByInternal={selectedTicket.resolvedByInternalConsultant} />
+                  {resolvedCelebration && (
+                    <span className="festive-resolve-burst" aria-hidden="true">
+                      ✨ Happy Holidays! Ticket Closed
+                    </span>
+                  )}
                   <span className="detail-status-separator" />
                   <PriorityIcon priority={selectedTicket.priority} />
                   {(isAgent || isInternalConsultantForTicket) && <div className="status-actions">
@@ -5961,20 +6074,39 @@ function InvitationOrResetScreen({ flow, token, notice, error, onComplete }: {
   </div></main>;
 }
 
-function LoginScreen({ error, notice, portal, mode, onPortalChange, onModeChange, onSubmit, onRegister }: {
+function LoginScreen({ error, notice, portal, mode, festive = false, onToggleFestive, onPortalChange, onModeChange, onSubmit, onRegister }: {
   error: string;
   notice: string;
   portal: Role;
   mode: PortalMode;
+  festive?: boolean;
+  onToggleFestive?: () => void;
   onPortalChange: (role: Role) => void;
   onModeChange: (mode: PortalMode) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>, portal: Role) => void;
   onRegister: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  return <main className="login-screen">
+  return <main className={`login-screen ${festive ? "festive-login" : ""}`}>
+    <FestiveSnowOverlay active={festive} />
     <div className="login-decoration decoration-one" /><div className="login-decoration decoration-two" />
+    {onToggleFestive && (
+      <button
+        type="button"
+        className={`theme-toggle-btn festive-login-toggle ${festive ? "is-active" : ""}`}
+        onClick={onToggleFestive}
+        title={festive ? "Disable Christmas Animations" : "Enable Christmas Animations"}
+      >
+        <Snowflake size={14} className={festive ? "festive-spin-icon" : ""} />
+        <span>{festive ? "Festive Mode" : "Snow Off"}</span>
+      </button>
+    )}
     <div className="login-card">
-      <div className="login-brand"><CompanyLogo className="company-logo-login" /></div>
+      {festive && (
+        <div className="festive-season-badge" aria-label="Season's Greetings">
+          ❄️ Season&apos;s Greetings · Happy Holidays 🎄
+        </div>
+      )}
+      <div className="login-brand"><CompanyLogo className="company-logo-login" festive={festive} /></div>
       <div className="login-intro"><div className="eyebrow"><span className="eyebrow-live" />JISHNU INFOTECH SUPPORT</div><h1>{portal === "customer" ? "Customer Support Platform" : <>Your support team,<br />in one workspace.</>}</h1><p>{portal === "customer" ? "Open a service request, follow its progress, and continue the conversation with our team." : "Review the shared queue, respond to customer requests, and keep every ticket moving."}</p></div>
       <div className="portal-tabs" role="tablist" aria-label="Choose your portal">
         <button type="button" className={portal === "customer" ? "selected" : ""} role="tab" aria-selected={portal === "customer"} onClick={() => onPortalChange("customer")}><Users size={14} /> Customer portal</button>
