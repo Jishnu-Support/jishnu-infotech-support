@@ -1002,9 +1002,16 @@ const SNOWFLAKE_PARTICLES = Array.from({ length: 28 }, (_, i) => ({
 }));
 
 function FestiveSleighFlyby() {
+  const [routeIdx, setRouteIdx] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setRouteIdx((prev) => (prev + 1) % 3);
+    }, 15000);
+    return () => window.clearInterval(id);
+  }, []);
   return (
-    <div className="festive-sleigh-track" aria-hidden="true">
-      <div className="festive-sleigh-runner">
+    <div className={`festive-sleigh-track route-${routeIdx}`} aria-hidden="true">
+      <div key={routeIdx} className={`festive-sleigh-runner route-${routeIdx}`}>
         <div className="festive-stardust-trail">
           <span className="stardust-dot d1" />
           <span className="stardust-dot d2" />
@@ -1062,33 +1069,84 @@ function FestiveSleighFlyby() {
   );
 }
 
-function FestiveSantaSwing() {
+function PerfectSantaSvg({ withShovel = true }: { withShovel?: boolean }) {
   return (
-    <div className="festive-swing-wrap" aria-hidden="true">
-      <div className="festive-swing-rig">
-        <div className="festive-swing-ropes" />
-        <svg className="festive-swing-santa" viewBox="0 0 44 46" fill="none">
-          {/* Ropes attaching to plank */}
-          <line x1="9" y1="0" x2="9" y2="38" stroke="#d97706" strokeWidth="1.5" />
-          <line x1="35" y1="0" x2="35" y2="38" stroke="#d97706" strokeWidth="1.5" />
-          {/* Wooden swing plank */}
-          <rect x="4" y="37" width="36" height="4.5" rx="2" fill="#92400e" />
-          {/* Santa sitting */}
-          <rect x="15" y="21" width="14" height="16" rx="5" fill="#dc2626" />
-          <rect x="15" y="29" width="14" height="2.5" fill="#1e293b" />
-          <rect x="20" y="28.5" width="4" height="3.5" rx="0.6" fill="#fbbf24" />
-          {/* Boots */}
-          <ellipse cx="18" cy="39" rx="3" ry="2" fill="#111827" />
-          <ellipse cx="26" cy="39" rx="3" ry="2" fill="#111827" />
-          {/* Head & Beard */}
-          <circle cx="22" cy="14" r="5.5" fill="#fde68a" />
-          <path d="M16.5 15 C17 22, 27 22, 27.5 15 Z" fill="#ffffff" />
-          {/* Hat */}
-          <path d="M16 12 C18 4, 26 3, 30 9 Z" fill="#dc2626" />
-          <rect x="15.5" y="10.5" width="13" height="2.6" rx="1.3" fill="#ffffff" />
-          <circle cx="30.5" cy="9.5" r="2" fill="#ffffff" />
-        </svg>
+    <svg className="perfect-santa-svg" viewBox="0 0 64 64" fill="none">
+      {/* Boots */}
+      <ellipse cx="24" cy="56" rx="5.5" ry="3.2" fill="#0f172a" />
+      <ellipse cx="37" cy="56" rx="5.5" ry="3.2" fill="#0f172a" />
+      {/* Suit Body */}
+      <path d="M18 33 C18 27, 43 27, 43 33 L45 50 C45 53, 16 53, 16 50 Z" fill="#dc2626" />
+      {/* White fur vertical strip & hem */}
+      <rect x="28.5" y="30" width="4" height="20" rx="2" fill="#f8fafc" />
+      <rect x="15" y="48.5" width="31" height="4.5" rx="2.2" fill="#ffffff" />
+      {/* Belt & Gold Buckle */}
+      <rect x="17" y="41" width="27" height="3.8" rx="1" fill="#1e293b" />
+      <rect x="27" y="40.2" width="7" height="5.4" rx="1.2" fill="none" stroke="#fbbf24" strokeWidth="1.8" />
+      {/* Arms & Mittens */}
+      <path d="M19 34 C13 36, 11 41, 14 44" stroke="#dc2626" strokeWidth="5.5" strokeLinecap="round" />
+      <circle cx="14" cy="44" r="3" fill="#ffffff" />
+      <path d="M42 34 C47 36, 49 40, 47 43" stroke="#dc2626" strokeWidth="5.5" strokeLinecap="round" />
+      <circle cx="47" cy="43" r="3" fill="#16a34a" />
+      {/* Head */}
+      <circle cx="30.5" cy="21" r="8.2" fill="#fed7aa" />
+      {/* Rosy Cheeks */}
+      <circle cx="25.5" cy="22.5" r="1.8" fill="#fb7185" opacity="0.65" />
+      <circle cx="35.5" cy="22.5" r="1.8" fill="#fb7185" opacity="0.65" />
+      {/* Eyes & Eyebrows */}
+      <circle cx="27.5" cy="19.5" r="1.15" fill="#0f172a" />
+      <circle cx="33.5" cy="19.5" r="1.15" fill="#0f172a" />
+      <path d="M25.5 17.5 Q27.5 16.2 29 17.5" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+      <path d="M32 17.5 Q33.5 16.2 35.5 17.5" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+      {/* Nose */}
+      <circle cx="30.5" cy="21.5" r="1.7" fill="#ef4444" />
+      {/* Fluffy Beard & Mustache */}
+      <path d="M21.5 22 C21.5 34, 39.5 34, 39.5 22 C36.5 24, 34 25, 30.5 24.5 C27 25, 24.5 24, 21.5 22 Z" fill="#ffffff" />
+      <path d="M25 23.2 Q28 21.5 30.5 23 Q33 21.5 36 23.2" stroke="#f1f5f9" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Classic Santa Hat */}
+      <path d="M21.5 16 C23 6, 36 4, 44 12 C41 14, 39 16, 39 16 Z" fill="#dc2626" />
+      <rect x="20.5" y="14.2" width="20" height="4.2" rx="2.1" fill="#ffffff" />
+      <circle cx="44.5" cy="12.5" r="3" fill="#ffffff" />
+      {/* Shovel */}
+      {withShovel && (
+        <g className="santa-shovel-tool">
+          <line x1="46" y1="42" x2="57" y2="55" stroke="#94a3b8" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M54 52 L62 55 L59 60 L51 56 Z" fill="#cbd5e1" stroke="#64748b" strokeWidth="0.8" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function FestiveTilesChoreography({ active }: { active: boolean }) {
+  if (!active) return null;
+  return (
+    <div className="festive-choreo-stage" aria-hidden="true">
+      {/* Hanging swing that glides across the top from left to right and carries Santa back */}
+      <div className="festive-choreo-swing">
+        <div className="choreo-swing-ropes">
+          <span className="choreo-rope left" />
+          <span className="choreo-rope right" />
+        </div>
+        <div className="choreo-swing-plank" />
       </div>
+
+      {/* Perfect Santa jumping tile-by-tile, cleaning snow, and riding the swing back */}
+      <div className="festive-choreo-santa">
+        <PerfectSantaSvg withShovel />
+        <div className="choreo-clean-shade" />
+        <div className="choreo-clean-flakes">
+          <span className="cf1" />
+          <span className="cf2" />
+          <span className="cf3" />
+        </div>
+      </div>
+
+      {/* Snow caps sitting on each of the 4 metric tiles that clear as Santa cleans them */}
+      <div className="choreo-tile-snow snow-tile-1" />
+      <div className="choreo-tile-snow snow-tile-2" />
+      <div className="choreo-tile-snow snow-tile-3" />
+      <div className="choreo-tile-snow snow-tile-4" />
     </div>
   );
 }
@@ -2460,7 +2518,6 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <FestiveLightsBar active={festiveMode} />
-          {festiveMode && <FestiveSantaSwing />}
           <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-slash">/</span><strong>{activeView === "inbox" || activeView === "assigned" || activeView === "my-tickets" || activeView === "internal-tickets" ? heading : activeView === "knowledge" ? "Knowledge Base" : activeView === "information" ? "Information Center" : activeView === "user-manual" ? "User Manual" : activeView === "download-reports" ? "Download Reports" : activeView === "download-company-report" ? "Download Company Report" : activeView === "manual-ticket" ? "Raise Ticket Manually" : activeView[0].toUpperCase() + activeView.slice(1)}</strong></div>
           {user.role === "customer" && user.companyName && <div className="topbar-company-name" title={user.companyName}>{user.companyName}</div>}
           <div className="topbar-actions">
@@ -2678,7 +2735,8 @@ function App() {
                 {activeView === "internal-tickets" ? <button className="button button-primary" onClick={() => { setShowCreateInternal(true); setActionError(""); }}><Plus size={16} /> New internal ticket</button> : <button className="button button-primary" onClick={openNewTicketForm}><Plus size={16} /> New ticket</button>}
               </div>
 
-              {isAgent && <div className="metrics-row">
+              {isAgent && <div className={`metrics-row ${festiveMode ? "metrics-row-festive" : ""}`}>
+                <FestiveTilesChoreography active={festiveMode} />
                 <Metric
                   icon={<Inbox size={15} />}
                   label="Open tickets"
