@@ -1149,14 +1149,23 @@ function FestiveSnowplowTruck() {
           {/* Headlight */}
           <rect x="89" y="30" width="3.5" height="4" rx="1" fill="#fef08a" />
           {/* Snowplow Blade */}
-          <path d="M92 35 L106 31 C109 35, 108 42, 104 44 L92 43 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="1" />
-          <path d="M106 39 Q112 37 115 43 L103 44 Z" fill="#e0f2fe" opacity="0.9" />
+          <path d="M91 34 L103 30 C106 34, 105 42, 101 44 L91 43 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="1" />
           {/* Wheels */}
           <circle cx="24" cy="41" r="7" fill="#1e293b" />
           <circle cx="24" cy="41" r="3.2" fill="#cbd5e1" />
           <circle cx="76" cy="41" r="7" fill="#1e293b" />
           <circle cx="76" cy="41" r="3.2" fill="#cbd5e1" />
         </svg>
+        <div className="festive-plow-snowpile">
+          <svg viewBox="0 0 64 32" className="festive-plow-snowpile-svg" fill="none">
+            <path d="M2 30 C6 18, 16 12, 26 16 C32 10, 42 14, 48 22 C54 24, 59 27, 62 30 Z" fill="#ffffff" />
+            <path d="M4 30 C10 22, 20 18, 30 22 C38 19, 48 24, 58 30 Z" fill="#e0f2fe" />
+          </svg>
+          <span className="plow-spray s1" />
+          <span className="plow-spray s2" />
+          <span className="plow-spray s3" />
+          <span className="plow-spray s4" />
+        </div>
       </div>
     </div>
   );
